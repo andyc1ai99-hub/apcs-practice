@@ -314,26 +314,53 @@ def refresh_status(schedule_next: bool = True):
 
 root = tk.Tk()
 root.title("APCS 學習小幫手 Launcher")
-root.geometry("540x605")
-root.minsize(500, 585)
+root.geometry("540x410")
+root.minsize(500, 390)
 root.resizable(False, False)
 root.configure(bg="#F9FAFB")
 
-main = tk.Frame(root, padx=28, pady=20, bg="#F9FAFB")
+main = tk.Frame(root, padx=28, pady=18, bg="#F9FAFB")
 main.pack(fill="both", expand=True)
 
 tk.Label(main, text="🚀 APCS 學習小幫手", font=("Segoe UI", 22, "bold"), bg="#F9FAFB", fg="#111827").pack(pady=(2, 4))
 version_var = tk.StringVar(value=f"目前版本：v{read_version()}")
 tk.Label(main, textvariable=version_var, font=("Segoe UI", 11), bg="#F9FAFB", fg="#374151").pack()
 server_var = tk.StringVar(value="服務狀態：檢查中…")
-tk.Label(main, textvariable=server_var, font=("Segoe UI", 10), fg="#6B7280", bg="#F9FAFB").pack(pady=(2, 14))
+tk.Label(main, textvariable=server_var, font=("Segoe UI", 10), fg="#6B7280", bg="#F9FAFB").pack(pady=(2, 10))
 
-button_frame = tk.Frame(main, bg="#F9FAFB")
-button_frame.pack(fill="x")
+# 簡易選單 / 進階選單 切換列（預設簡易選單）
+mode_bar = tk.Frame(main, bg="#E5E7EB", padx=3, pady=3)
+mode_bar.pack(fill="x", pady=(0, 12))
+
+btn_mode_simple = tk.Button(
+    mode_bar,
+    text="簡易選單",
+    font=("Segoe UI", 10, "bold"),
+    relief="flat",
+    bd=0,
+    cursor="hand2",
+    pady=4,
+)
+btn_mode_simple.pack(side="left", fill="x", expand=True, padx=(0, 2))
+
+btn_mode_advanced = tk.Button(
+    mode_bar,
+    text="進階選單",
+    font=("Segoe UI", 10),
+    relief="flat",
+    bd=0,
+    cursor="hand2",
+    pady=4,
+)
+btn_mode_advanced.pack(side="left", fill="x", expand=True, padx=(2, 0))
+
+# 核心按鈕區（簡易與進階皆顯示）
+basic_frame = tk.Frame(main, bg="#F9FAFB")
+basic_frame.pack(fill="x")
 
 # 1. 開啟 APCS
 tk.Button(
-    button_frame,
+    basic_frame,
     text="🚀 開啟 APCS 學習小幫手",
     command=open_app,
     font=("Segoe UI", 12, "bold"),
@@ -345,7 +372,7 @@ tk.Button(
 
 # 2. 關閉舊程式 / 停止目前伺服器
 tk.Button(
-    button_frame,
+    basic_frame,
     text="🛑 關閉舊程式 / 停止已啟動的伺服器",
     command=stop_running_server_ui,
     font=("Segoe UI", 10, "bold"),
@@ -358,7 +385,7 @@ tk.Button(
 
 # 3. GitHub 線上檢查更新
 tk.Button(
-    button_frame,
+    basic_frame,
     text="🌐 線上檢查更新 (GitHub 雲端一鍵下載)",
     command=start_github_update,
     font=("Segoe UI", 11, "bold"),
@@ -368,9 +395,20 @@ tk.Button(
     height=1
 ).pack(fill="x", pady=(0, 6))
 
+# 進階按鈕區（預設收合）
+advanced_frame = tk.Frame(main, bg="#F9FAFB")
+
+tk.Label(
+    advanced_frame,
+    text="── 進階工具與資料管理 ──",
+    font=("Segoe UI", 9),
+    fg="#6B7280",
+    bg="#F9FAFB"
+).pack(pady=(6, 6))
+
 # 4. 設定 Google 登入 (.env)
 tk.Button(
-    button_frame,
+    advanced_frame,
     text="⚙️ 設定 Google 登入 (GOOGLE_CLIENT_ID)",
     command=configure_google_login,
     font=("Segoe UI", 10),
@@ -383,7 +421,7 @@ tk.Button(
 
 # 5. 搬移舊版瀏覽器作答紀錄 (127.0.0.1 -> localhost)
 tk.Button(
-    button_frame,
+    advanced_frame,
     text="🔄 搬移舊版瀏覽器作答紀錄 (127.0.0.1 → localhost)",
     command=migrate_browser_data,
     font=("Segoe UI", 10),
@@ -396,7 +434,7 @@ tk.Button(
 
 # 6. 掃描各版本資料庫並匯入筆記本
 tk.Button(
-    button_frame,
+    advanced_frame,
     text="🔍 掃描各版本資料庫並匯入筆記本",
     command=open_notes_scanner,
     font=("Segoe UI", 10),
@@ -409,7 +447,7 @@ tk.Button(
 
 # 7. 隨身碟更新 (USB)
 tk.Button(
-    button_frame,
+    advanced_frame,
     text="📁 隨身碟/離線更新 (USB 資料夾)",
     command=start_local_update,
     font=("Segoe UI", 10),
@@ -422,7 +460,7 @@ tk.Button(
 
 # 8. 匯入舊版學生紀錄 (資料庫)
 tk.Button(
-    button_frame,
+    advanced_frame,
     text="📥 匯入舊版學生紀錄 (資料庫檔案)",
     command=import_old_data,
     font=("Segoe UI", 10),
@@ -433,13 +471,34 @@ tk.Button(
     height=1
 ).pack(fill="x")
 
-tk.Label(
+footer_label = tk.Label(
     main,
     text="支援 GitHub 雲端線上一鍵自動更新 ｜ 隨身碟離線安全更新 ｜ 學生作答全面保護",
     font=("Segoe UI", 8),
     fg="#6B7280",
     bg="#F9FAFB"
-).pack(pady=(14, 0))
+)
+footer_label.pack(side="bottom", pady=(10, 0))
+
+
+def set_menu_mode(mode: str):
+    if mode == "advanced":
+        btn_mode_simple.config(bg="#E5E7EB", fg="#4B5563", font=("Segoe UI", 10))
+        btn_mode_advanced.config(bg="#FFFFFF", fg="#1D4ED8", font=("Segoe UI", 10, "bold"))
+        if not advanced_frame.winfo_ismapped():
+            advanced_frame.pack(fill="x", before=footer_label)
+        root.geometry("540x645")
+    else:
+        btn_mode_simple.config(bg="#FFFFFF", fg="#1D4ED8", font=("Segoe UI", 10, "bold"))
+        btn_mode_advanced.config(bg="#E5E7EB", fg="#4B5563", font=("Segoe UI", 10))
+        if advanced_frame.winfo_ismapped():
+            advanced_frame.pack_forget()
+        root.geometry("540x410")
+
+
+btn_mode_simple.config(command=lambda: set_menu_mode("simple"))
+btn_mode_advanced.config(command=lambda: set_menu_mode("advanced"))
+set_menu_mode("simple")
 
 unblock_app_files()
 refresh_status()

@@ -1,9 +1,9 @@
 {
   "product": "APCS 學習小幫手",
-  "version": "1.3.11",
+  "version": "1.3.12",
   "github_repo": "andyc1ai99-hub/apcs-practice",
   "github_branch": "main",
-  "release_notes": "1. 修復匯入筆記後「📓 我的筆記本」未立即顯示的問題：點開「我的筆記本」時直接向後端 /api/local/state 即時抓取最新 SQLite 筆記並合併，不需重開或受瀏覽器快取影響；2. 後端 data/users.db 與 data/apcs.db 改用專案根目錄絕對路徑，避免啟動目錄不同讀錯資料庫。",
+  "release_notes": "1. Launcher 改為「簡易選單」與「進階選單」切換設計，預設顯示簡易選單（僅保留開啟 APCS、關閉舊程式／伺服器、線上檢查更新前三個核心按鈕），其餘設定、資料庫掃描與匯入工具收納於進階選單內，畫面更簡潔清爽。",
   "update": {
     "root_files": [
       "main.py",
