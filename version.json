@@ -1,9 +1,9 @@
 {
   "product": "APCS 學習小幫手",
-  "version": "1.3.6",
+  "version": "1.3.7",
   "github_repo": "andyc1ai99-hub/apcs-practice",
   "github_branch": "main",
-  "release_notes": "1. 修復從 1.3.0 升級後看不到孩子作答成績與解答的問題：新增 127.0.0.1 → localhost 瀏覽器學習紀錄自動搬移橋接機制，一鍵完整轉移作答進度、程式碼、錯題本與筆記；2. Launcher 新增「🔄 搬移舊版瀏覽器作答紀錄 (127.0.0.1 → localhost)」按鈕；3. 包含自動解除 Windows 封鎖、關閉舊程式按鈕與啟動時檢查已運行伺服器。",
+  "release_notes": "1. 實現 localhost 與 127.0.0.1（甚至不同瀏覽器）共用同一份本機資料庫 (data/users.db)：未登入 Google 時的作答成績、通過題目、解答程式碼、錯題本與筆記都會自動即時同步並雙向合併至 data/users.db；2. 搭配匯入舊版資料庫功能，換電腦或換版本時所有未登入紀錄也能完整保留。",
   "update": {
     "root_files": [
       "main.py",

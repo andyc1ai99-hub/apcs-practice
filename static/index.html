@@ -871,8 +871,80 @@
                     console.warn('搬移舊版紀錄失敗:', e);
                 });
         })();
+
+        // 本機共享資料庫同步：讓 localhost 與 127.0.0.1（以及不同瀏覽器）在未登入 Google 時也共用同一份 data/users.db
+        (function() {
+            var SKIP_KEYS = { apcs_auth_token: true, apcs_user_picture: true };
+            var isSyncKey = function(k) {
+                return typeof k === 'string' && !SKIP_KEYS[k] && (k.indexOf('apcs_') === 0 || k.indexOf('saved_code_') === 0);
+            };
+            var origSetItem = Storage.prototype.setItem;
+            var pendingPatch = {};
+            var syncTimer = null;
+
+            function flushPendingToDb() {
+                syncTimer = null;
+                if (localStorage.getItem('apcs_auth_token')) {
+                    pendingPatch = {};
+                    return;
+                }
+                var batch = pendingPatch;
+                pendingPatch = {};
+                if (Object.keys(batch).length === 0) return;
+                fetch('/api/local/state', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ items: batch })
+                }).catch(function() {});
+            }
+
+            Storage.prototype.setItem = function(key, value) {
+                origSetItem.apply(this, arguments);
+                if (this === window.localStorage && isSyncKey(key) && !localStorage.getItem('apcs_auth_token')) {
+                    pendingPatch[key] = String(value);
+                    if (syncTimer) clearTimeout(syncTimer);
+                    syncTimer = setTimeout(flushPendingToDb, 400);
+                }
+            };
+
+            // 頁面載入時與 data/users.db 進行雙向合併
+            if (!localStorage.getItem('apcs_auth_token')) {
+                var localItems = {};
+                for (var i = 0; i < localStorage.length; i++) {
+                    var k = localStorage.key(i);
+                    if (isSyncKey(k)) {
+                        localItems[k] = localStorage.getItem(k);
+                    }
+                }
+                fetch('/api/local/state', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ items: localItems })
+                })
+                    .then(function(r) { return r.ok ? r.json() : null; })
+                    .then(function(data) {
+                        if (!data || !data.items) return;
+                        var changed = false;
+                        Object.keys(data.items).forEach(function(k) {
+                            if (!isSyncKey(k)) return;
+                            var serverVal = data.items[k];
+                            if (serverVal != null && localStorage.getItem(k) !== serverVal) {
+                                origSetItem.call(localStorage, k, serverVal);
+                                changed = true;
+                            }
+                        });
+                        if (changed && !sessionStorage.getItem('apcs_local_db_reloaded')) {
+                            sessionStorage.setItem('apcs_local_db_reloaded', '1');
+                            window.location.reload();
+                        } else {
+                            sessionStorage.removeItem('apcs_local_db_reloaded');
+                        }
+                    })
+                    .catch(function() {});
+            }
+        })();
     </script>
-    <script src="./app.js?v=35"></script>
+    <script src="./app.js?v=36"></script>
     <script src="./playground.js?v=1"></script>
 </body>
 

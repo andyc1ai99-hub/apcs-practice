@@ -77,6 +77,13 @@ def _build_127_migration_html(port: Optional[int], query: str) -> str:
           }}
         }}
         if (count > 0) {{
+          try {{
+            await fetch('/api/local/state', {{
+              method: 'POST',
+              headers: {{ 'Content-Type': 'application/json' }},
+              body: JSON.stringify({{ items }})
+            }});
+          }} catch (syncErr) {{}}
           const res = await fetch('/api/migrate-localstorage', {{
             method: 'POST',
             headers: {{ 'Content-Type': 'application/json' }},
@@ -778,6 +785,99 @@ def consume_localstorage_migration(mid: str):
     if not entry:
         raise HTTPException(status_code=404, detail="搬移資料不存在或已使用")
     return {"items": entry["items"]}
+
+
+LOCAL_SHARED_UID = "__local_shared__"
+LOCAL_SHARED_SKIP_KEYS = {"apcs_auth_token", "apcs_user_picture"}
+LOCAL_SHARED_MERGE_OBJ_KEYS = {
+    "apcs_completed",
+    "apcs_zerojudge_verified",
+    "apcs_guest_notes",
+    "apcs_chapter_checks",
+}
+
+
+def _merge_local_state_value(key: str, existing_val: Optional[str], incoming_val: str) -> str:
+    if not existing_val:
+        return incoming_val
+    if key in LOCAL_SHARED_MERGE_OBJ_KEYS:
+        try:
+            old_obj = json.loads(existing_val)
+            new_obj = json.loads(incoming_val)
+            if isinstance(old_obj, dict) and isinstance(new_obj, dict):
+                merged = dict(old_obj)
+                merged.update(new_obj)
+                return json.dumps(merged, ensure_ascii=False)
+        except Exception:
+            pass
+    if key == "apcs_user_mistakes":
+        try:
+            old_arr = json.loads(existing_val)
+            new_arr = json.loads(incoming_val)
+            if isinstance(old_arr, list) and isinstance(new_arr, list):
+                seen = {json.dumps(x, sort_keys=True, ensure_ascii=False) for x in old_arr}
+                merged_arr = list(old_arr)
+                for item in new_arr:
+                    sig = json.dumps(item, sort_keys=True, ensure_ascii=False)
+                    if sig not in seen:
+                        merged_arr.append(item)
+                        seen.add(sig)
+                return json.dumps(merged_arr, ensure_ascii=False)
+        except Exception:
+            pass
+    return incoming_val
+
+
+@app.get("/api/local/state")
+def get_local_shared_state():
+    conn = sqlite3.connect(USERS_DB_PATH)
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT data_key, data_json FROM user_data WHERE uid = ?",
+        (LOCAL_SHARED_UID,),
+    )
+    items = {row[0]: row[1] for row in cursor.fetchall()}
+    conn.close()
+    return {"items": items}
+
+
+@app.post("/api/local/state")
+async def sync_local_shared_state(request: Request):
+    try:
+        payload = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="無效的資料格式")
+
+    incoming = payload.get("items") if isinstance(payload, dict) else None
+    if not isinstance(incoming, dict):
+        raise HTTPException(status_code=400, detail="缺少 items 欄位")
+
+    conn = sqlite3.connect(USERS_DB_PATH)
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT data_key, data_json FROM user_data WHERE uid = ?",
+        (LOCAL_SHARED_UID,),
+    )
+    existing = {row[0]: row[1] for row in cursor.fetchall()}
+
+    for k, v in incoming.items():
+        if not isinstance(k, str) or k in LOCAL_SHARED_SKIP_KEYS:
+            continue
+        if not (k.startswith("apcs_") or k.startswith("saved_code_")):
+            continue
+        if v is None:
+            continue
+        val_str = v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)
+        merged_val = _merge_local_state_value(k, existing.get(k), val_str)
+        existing[k] = merged_val
+        cursor.execute(
+            "INSERT OR REPLACE INTO user_data (uid, data_key, data_json) VALUES (?, ?, ?)",
+            (LOCAL_SHARED_UID, k, merged_val),
+        )
+
+    conn.commit()
+    conn.close()
+    return {"items": existing}
 
 
 @app.post("/api/auth/google")
