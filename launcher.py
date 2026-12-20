@@ -78,6 +78,17 @@ def stop_server() -> None:
                     subprocess.run(["kill", "-TERM", pid_str], capture_output=True)
         except Exception:
             pass
+    # 也清除可能由舊版資料夾（如 1.3.0）在背景佔用 8000 埠的殘留進程
+    if sys.platform == "win32":
+        try:
+            res = subprocess.run(["netstat", "-ano"], capture_output=True, text=True, errors="ignore")
+            for line in res.stdout.splitlines():
+                if f":{SERVER_PORT}" in line and "LISTENING" in line:
+                    parts = line.strip().split()
+                    if len(parts) >= 5 and parts[-1].isdigit() and int(parts[-1]) > 0:
+                        subprocess.run(["taskkill", "/PID", parts[-1], "/T", "/F"], capture_output=True)
+        except Exception:
+            pass
     deadline = time.time() + 3.0
     while time.time() < deadline and is_server_ready():
         time.sleep(0.2)
@@ -91,9 +102,24 @@ def is_server_ready() -> bool:
         return False
 
 
+def is_current_server_running() -> bool:
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{SERVER_PORT}/api/auth/config", timeout=1.2) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            running_root = data.get("app_root", "")
+            if not running_root:
+                return False
+            return Path(running_root).resolve() == APP_ROOT.resolve()
+    except Exception:
+        return False
+
+
 def start_server() -> bool:
     if is_server_ready():
-        return True
+        if is_current_server_running():
+            return True
+        # 偵測到 8000 埠被舊版（例如 1.3.0）佔用，自動關閉並改啟動目前版本
+        stop_server()
     RUNTIME_DIR.mkdir(parents=True, exist_ok=True)
     log_path = RUNTIME_DIR / "server.log"
     try:

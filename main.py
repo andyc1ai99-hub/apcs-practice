@@ -25,8 +25,17 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("apcs_practice")
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-load_dotenv(os.path.join(BASE_DIR, ".env"))
-GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "").strip()
+ENV_PATH = os.path.join(BASE_DIR, ".env")
+load_dotenv(ENV_PATH)
+
+
+def get_google_client_id() -> str:
+    if os.path.exists(ENV_PATH):
+        load_dotenv(ENV_PATH, override=True)
+    return os.getenv("GOOGLE_CLIENT_ID", "").strip()
+
+
+GOOGLE_CLIENT_ID = get_google_client_id()
 if not GOOGLE_CLIENT_ID:
     logger.warning("[警告] 未設定 GOOGLE_CLIENT_ID 環境變數，Google 登入功能將無法完成驗證。請在 .env 中設定。")
 
@@ -685,7 +694,8 @@ def sync_user_data(req: UserSyncRequest, uid: str = Depends(get_current_uid)):
 @app.get("/api/auth/config")
 def get_auth_config():
     return {
-        "google_client_id": GOOGLE_CLIENT_ID
+        "google_client_id": get_google_client_id(),
+        "app_root": BASE_DIR,
     }
 
 
@@ -695,7 +705,8 @@ def auth_google(req: GoogleAuthRequest):
     if not token:
         raise HTTPException(status_code=400, detail="缺少 Google 認證憑證 (credential)")
 
-    if not GOOGLE_CLIENT_ID:
+    client_id = get_google_client_id()
+    if not client_id:
         raise HTTPException(
             status_code=500,
             detail="伺服器端尚未設定 GOOGLE_CLIENT_ID 環境變數，請在 .env 設定後重啟。"
@@ -705,7 +716,7 @@ def auth_google(req: GoogleAuthRequest):
         idinfo = id_token.verify_oauth2_token(
             token,
             google_requests.Request(),
-            GOOGLE_CLIENT_ID
+            client_id
         )
     except ValueError as e:
         raise HTTPException(status_code=401, detail=f"Google 憑證驗證失敗：{e}")
