@@ -216,9 +216,63 @@ def import_old_data():
         messagebox.showerror("找不到匯入程式", f"找不到：\n{import_script}")
 
 
+def stop_running_server_ui():
+    if not is_server_ready():
+        messagebox.showinfo(
+            "目前沒有執行中的服務",
+            "目前沒有偵測到正在執行的 APCS 伺服器（8000 埠目前為空閒狀態）。",
+            parent=root,
+        )
+        refresh_status(schedule_next=False)
+        return
+
+    stop_server()
+    if SERVER_PID_FILE.exists():
+        try:
+            SERVER_PID_FILE.unlink()
+        except Exception:
+            pass
+    refresh_status(schedule_next=False)
+
+    if is_server_ready():
+        messagebox.showwarning(
+            "無法完全關閉伺服器",
+            "8000 埠仍有程序佔用，請嘗試以系統管理員身分執行或透過工作管理員結束 Python 進程。",
+            parent=root,
+        )
+    else:
+        messagebox.showinfo(
+            "已關閉伺服器",
+            "已成功關閉背景執行中的 APCS 伺服器／舊程式。\n現在可點擊「🚀 開啟 APCS 學習小幫手」啟動最新版。",
+            parent=root,
+        )
+
+
+def check_existing_server_on_startup():
+    if not is_server_ready():
+        return
+    ver = read_version()
+    if is_current_server_running():
+        msg = (
+            f"偵測到 APCS 伺服器（v{ver}）目前已經在背景執行中。\n\n"
+            "是否要先關閉已啟動的伺服器？"
+        )
+    else:
+        msg = (
+            "偵測到背景已有舊版（或其他資料夾）的 APCS 伺服器正在佔用 8000 埠！\n\n"
+            f"是否要立即關閉已啟動的舊伺服器，改用目前版本（v{ver}）？"
+        )
+
+    if messagebox.askyesno("偵測到已啟動的伺服器", msg, parent=root):
+        stop_running_server_ui()
+
+
 def refresh_status(schedule_next: bool = True):
     version_var.set(f"目前版本：v{read_version()}")
-    server_state = "執行中" if is_server_ready() else "尚未啟動"
+    if is_server_ready():
+        server_state = "執行中" if is_current_server_running() else "執行中（舊版／其他資料夾）"
+    else:
+        server_state = "尚未啟動"
     google_state = "已設定" if read_google_client_id() else "未設定 (.env)"
     server_var.set(f"服務狀態：{server_state}  ｜  Google 登入：{google_state}")
     if schedule_next:
@@ -227,8 +281,8 @@ def refresh_status(schedule_next: bool = True):
 
 root = tk.Tk()
 root.title("APCS 學習小幫手 Launcher")
-root.geometry("540x480")
-root.minsize(500, 460)
+root.geometry("540x525")
+root.minsize(500, 505)
 root.resizable(False, False)
 root.configure(bg="#F9FAFB")
 
@@ -256,7 +310,20 @@ tk.Button(
     height=2
 ).pack(fill="x", pady=(0, 8))
 
-# 2. GitHub 線上檢查更新
+# 2. 關閉舊程式 / 停止目前伺服器
+tk.Button(
+    button_frame,
+    text="🛑 關閉舊程式 / 停止已啟動的伺服器",
+    command=stop_running_server_ui,
+    font=("Segoe UI", 10, "bold"),
+    bg="#FEE2E2",
+    fg="#991B1B",
+    relief="solid",
+    bd=1,
+    height=1
+).pack(fill="x", pady=(0, 6))
+
+# 3. GitHub 線上檢查更新
 tk.Button(
     button_frame,
     text="🌐 線上檢查更新 (GitHub 雲端一鍵下載)",
@@ -268,7 +335,7 @@ tk.Button(
     height=1
 ).pack(fill="x", pady=(0, 6))
 
-# 3. 設定 Google 登入 (.env)
+# 4. 設定 Google 登入 (.env)
 tk.Button(
     button_frame,
     text="⚙️ 設定 Google 登入 (GOOGLE_CLIENT_ID)",
@@ -281,7 +348,7 @@ tk.Button(
     height=1
 ).pack(fill="x", pady=(0, 6))
 
-# 4. 隨身碟更新 (USB)
+# 5. 隨身碟更新 (USB)
 tk.Button(
     button_frame,
     text="📁 隨身碟/離線更新 (USB 資料夾)",
@@ -294,7 +361,7 @@ tk.Button(
     height=1
 ).pack(fill="x", pady=(0, 6))
 
-# 5. 匯入舊版學生紀錄
+# 6. 匯入舊版學生紀錄
 tk.Button(
     button_frame,
     text="📥 匯入舊版學生紀錄 (作答進度與筆記)",
@@ -316,4 +383,5 @@ tk.Label(
 ).pack(pady=(14, 0))
 
 refresh_status()
+root.after(200, check_existing_server_on_startup)
 root.mainloop()
