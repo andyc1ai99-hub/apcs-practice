@@ -284,6 +284,17 @@ def check_existing_server_on_startup():
         stop_running_server_ui()
 
 
+def open_notes_scanner():
+    scanner_script = APP_ROOT / "tools" / "scan_and_import_notes.py"
+    if scanner_script.exists():
+        try:
+            subprocess.Popen([sys.executable, str(scanner_script)], cwd=str(APP_ROOT))
+        except Exception as exc:
+            messagebox.showerror("無法啟動掃描程式", str(exc))
+    else:
+        messagebox.showerror("找不到掃描程式", f"找不到：\n{scanner_script}")
+
+
 def migrate_browser_data():
     if start_server():
         webbrowser.open(SERVER_URL)
@@ -303,8 +314,8 @@ def refresh_status(schedule_next: bool = True):
 
 root = tk.Tk()
 root.title("APCS 學習小幫手 Launcher")
-root.geometry("540x565")
-root.minsize(500, 545)
+root.geometry("540x605")
+root.minsize(500, 585)
 root.resizable(False, False)
 root.configure(bg="#F9FAFB")
 
@@ -383,7 +394,20 @@ tk.Button(
     height=1
 ).pack(fill="x", pady=(0, 6))
 
-# 6. 隨身碟更新 (USB)
+# 6. 掃描各版本資料庫並匯入筆記本
+tk.Button(
+    button_frame,
+    text="🔍 掃描各版本資料庫並匯入筆記本",
+    command=open_notes_scanner,
+    font=("Segoe UI", 10),
+    bg="#EFF6FF",
+    fg="#1D4ED8",
+    relief="solid",
+    bd=1,
+    height=1
+).pack(fill="x", pady=(0, 6))
+
+# 7. 隨身碟更新 (USB)
 tk.Button(
     button_frame,
     text="📁 隨身碟/離線更新 (USB 資料夾)",
@@ -396,7 +420,7 @@ tk.Button(
     height=1
 ).pack(fill="x", pady=(0, 6))
 
-# 7. 匯入舊版學生紀錄 (資料庫)
+# 8. 匯入舊版學生紀錄 (資料庫)
 tk.Button(
     button_frame,
     text="📥 匯入舊版學生紀錄 (資料庫檔案)",
