@@ -231,7 +231,7 @@ def convert_zerojudge_problem(result, problem_id):
         "references": result.get("references", []),
     }
 
-DB_PATH = "data/apcs.db"
+DB_PATH = os.path.join(BASE_DIR, "data", "apcs.db")
 def init_db():
     os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
@@ -242,7 +242,7 @@ def init_db():
 
 init_db()
 
-USERS_DB_PATH = "data/users.db"
+USERS_DB_PATH = os.path.join(BASE_DIR, "data", "users.db")
 
 
 def init_users_db():

@@ -1,9 +1,9 @@
 {
   "product": "APCS 學習小幫手",
-  "version": "1.3.10",
+  "version": "1.3.11",
   "github_repo": "andyc1ai99-hub/apcs-practice",
   "github_branch": "main",
-  "release_notes": "1. 新增「🔍 掃描各版本資料庫並匯入筆記本」工具 (tools/scan_and_import_notes.py)：可指定上層資料夾自動遞迴掃描所有舊版 apcs.db / users.db，列出每個檔案的筆記本筆數、完成題數並直接預覽全文，確認後一鍵安全備份並合併匯入新版資料庫；2. Launcher 直接加入該工具的快捷按鈕。",
+  "release_notes": "1. 修復匯入筆記後「📓 我的筆記本」未立即顯示的問題：點開「我的筆記本」時直接向後端 /api/local/state 即時抓取最新 SQLite 筆記並合併，不需重開或受瀏覽器快取影響；2. 後端 data/users.db 與 data/apcs.db 改用專案根目錄絕對路徑，避免啟動目錄不同讀錯資料庫。",
   "update": {
     "root_files": [
       "main.py",

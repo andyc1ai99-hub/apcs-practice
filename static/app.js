@@ -3062,21 +3062,43 @@ function parseNoteKey(noteKey) {
     };
 }
 
+async function fetchGuestNotesWithServerMerge() {
+    let merged = {};
+    try {
+        merged = JSON.parse(localStorage.getItem('apcs_guest_notes') || '{}') || {};
+    } catch (e) {
+        merged = {};
+    }
+    try {
+        const res = await fetch('/api/local/state', { cache: 'no-store' });
+        if (res.ok) {
+            const data = await res.json();
+            const rawStr = data && data.items && data.items.apcs_guest_notes;
+            if (rawStr) {
+                const serverNotes = typeof rawStr === 'string' ? JSON.parse(rawStr) : rawStr;
+                if (serverNotes && typeof serverNotes === 'object') {
+                    merged = Object.assign({}, serverNotes, merged);
+                    localStorage.setItem('apcs_guest_notes', JSON.stringify(merged));
+                }
+            }
+        }
+    } catch (e) {
+        console.warn("讀取本機共享資料庫筆記失敗，使用瀏覽器快取", e);
+    }
+    return merged;
+}
+
 async function fetchNotebookNotes() {
     const token = localStorage.getItem(AUTH_TOKEN_KEY);
     let rawNotes = {};
 
     if (!token) {
-        try {
-            rawNotes = JSON.parse(localStorage.getItem('apcs_guest_notes') || '{}');
-        } catch (e) {
-            console.error("讀取訪客筆記失敗", e);
-            rawNotes = {};
-        }
+        rawNotes = await fetchGuestNotesWithServerMerge();
     } else {
         try {
             const res = await fetch('/api/notes', {
-                headers: getAuthHeaders()
+                headers: getAuthHeaders(),
+                cache: 'no-store'
             });
             if (res.ok) {
                 const data = await res.json();
@@ -3088,12 +3110,12 @@ async function fetchNotebookNotes() {
                     rawNotes = data;
                 }
             } else if (res.status === 401) {
-                console.warn("認證失效，改用訪客筆記");
-                rawNotes = JSON.parse(localStorage.getItem('apcs_guest_notes') || '{}');
+                console.warn("認證失效，改用本機共享筆記");
+                rawNotes = await fetchGuestNotesWithServerMerge();
             }
         } catch (e) {
             console.error("無法取得筆記清單", e);
-            rawNotes = JSON.parse(localStorage.getItem('apcs_guest_notes') || '{}');
+            rawNotes = await fetchGuestNotesWithServerMerge();
         }
     }
 
