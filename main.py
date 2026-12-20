@@ -42,9 +42,67 @@ if not GOOGLE_CLIENT_ID:
 app = FastAPI(title="APCS 學習小幫手")
 
 
+_pending_localstorage_migrations: Dict[str, Dict[str, Any]] = {}
+
+
+def _build_127_migration_html(port: Optional[int], query: str) -> str:
+    target_base = f"http://localhost:{port}/" if port else "http://localhost/"
+    suffix = f"&{query}" if query else ""
+    plain_target = f"{target_base}?{query}" if query else target_base
+    return f"""<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>正在搬移舊版學習紀錄…</title>
+</head>
+<body style="font-family: 'Segoe UI', 'Microsoft JhengHei', sans-serif; display:flex; align-items:center; justify-content:center; min-height:100vh; background:#F9FAFB; color:#111827;">
+  <div style="text-align:center; padding:24px;">
+    <h2>🔄 正在檢查並搬移舊版學習紀錄…</h2>
+    <p style="color:#6B7280;">完成後將自動前往 {target_base}</p>
+  </div>
+  <script>
+    (async function() {{
+      const targetBase = {json.dumps(target_base)};
+      const plainTarget = {json.dumps(plain_target)};
+      const extraQuery = {json.dumps(suffix)};
+      try {{
+        const items = {{}};
+        let count = 0;
+        for (let i = 0; i < localStorage.length; i++) {{
+          const k = localStorage.key(i);
+          if (!k || k === 'apcs_auth_token') continue;
+          if (k.startsWith('apcs_') || k.startsWith('saved_code_')) {{
+            items[k] = localStorage.getItem(k);
+            count++;
+          }}
+        }}
+        if (count > 0) {{
+          const res = await fetch('/api/migrate-localstorage', {{
+            method: 'POST',
+            headers: {{ 'Content-Type': 'application/json' }},
+            body: JSON.stringify({{ items }})
+          }});
+          if (res.ok) {{
+            const data = await res.json();
+            if (data && data.mid) {{
+              window.location.replace(targetBase + '?migrate_id=' + encodeURIComponent(data.mid) + extraQuery);
+              return;
+            }}
+          }}
+        }}
+      }} catch (e) {{
+        console.warn('localStorage migration skipped:', e);
+      }}
+      window.location.replace(plainTarget);
+    }})();
+  </script>
+</body>
+</html>"""
+
+
 @app.middleware("http")
 async def add_google_gsi_headers(request: Request, call_next):
-    # 若瀏覽器透過舊書籤 127.0.0.1 開啟首頁，自動導向 localhost 以確保 Google OAuth 來源相符
+    # 若瀏覽器透過舊書籤 127.0.0.1 開啟首頁，自動搬移 localStorage 紀錄後再導向 localhost
     host = (request.headers.get("host") or "").lower()
     accept = (request.headers.get("accept") or "").lower()
     if (
@@ -53,11 +111,7 @@ async def add_google_gsi_headers(request: Request, call_next):
         and host.startswith("127.0.0.1")
         and "text/html" in accept
     ):
-        port = request.url.port
-        target = f"http://localhost:{port}/" if port else "http://localhost/"
-        if request.url.query:
-            target = f"{target}?{request.url.query}"
-        return RedirectResponse(url=target, status_code=307)
+        return HTMLResponse(content=_build_127_migration_html(request.url.port, request.url.query))
 
     response = await call_next(request)
     # Google Identity Services 彈窗與來源驗證建議標頭
@@ -697,6 +751,33 @@ def get_auth_config():
         "google_client_id": get_google_client_id(),
         "app_root": BASE_DIR,
     }
+
+
+@app.post("/api/migrate-localstorage")
+async def create_localstorage_migration(request: Request):
+    now = time.time()
+    # 清理超過 5 分鐘的暫存搬移資料
+    expired = [k for k, v in _pending_localstorage_migrations.items() if now - v.get("ts", 0) > 300]
+    for k in expired:
+        _pending_localstorage_migrations.pop(k, None)
+    try:
+        payload = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="無效的搬移資料格式")
+    items = payload.get("items") if isinstance(payload, dict) else None
+    if not isinstance(items, dict):
+        raise HTTPException(status_code=400, detail="缺少搬移項目")
+    mid = secrets.token_urlsafe(16)
+    _pending_localstorage_migrations[mid] = {"items": items, "ts": now}
+    return {"mid": mid, "count": len(items)}
+
+
+@app.get("/api/migrate-localstorage/{mid}")
+def consume_localstorage_migration(mid: str):
+    entry = _pending_localstorage_migrations.pop(mid, None)
+    if not entry:
+        raise HTTPException(status_code=404, detail="搬移資料不存在或已使用")
+    return {"items": entry["items"]}
 
 
 @app.post("/api/auth/google")

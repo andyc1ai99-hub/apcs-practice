@@ -284,6 +284,11 @@ def check_existing_server_on_startup():
         stop_running_server_ui()
 
 
+def migrate_browser_data():
+    if start_server():
+        webbrowser.open(SERVER_URL)
+
+
 def refresh_status(schedule_next: bool = True):
     version_var.set(f"目前版本：v{read_version()}")
     if is_server_ready():
@@ -298,8 +303,8 @@ def refresh_status(schedule_next: bool = True):
 
 root = tk.Tk()
 root.title("APCS 學習小幫手 Launcher")
-root.geometry("540x525")
-root.minsize(500, 505)
+root.geometry("540x565")
+root.minsize(500, 545)
 root.resizable(False, False)
 root.configure(bg="#F9FAFB")
 
@@ -365,7 +370,20 @@ tk.Button(
     height=1
 ).pack(fill="x", pady=(0, 6))
 
-# 5. 隨身碟更新 (USB)
+# 5. 搬移舊版瀏覽器作答紀錄 (127.0.0.1 -> localhost)
+tk.Button(
+    button_frame,
+    text="🔄 搬移舊版瀏覽器作答紀錄 (127.0.0.1 → localhost)",
+    command=migrate_browser_data,
+    font=("Segoe UI", 10),
+    bg="#FEF3C7",
+    fg="#92400E",
+    relief="solid",
+    bd=1,
+    height=1
+).pack(fill="x", pady=(0, 6))
+
+# 6. 隨身碟更新 (USB)
 tk.Button(
     button_frame,
     text="📁 隨身碟/離線更新 (USB 資料夾)",
@@ -378,10 +396,10 @@ tk.Button(
     height=1
 ).pack(fill="x", pady=(0, 6))
 
-# 6. 匯入舊版學生紀錄
+# 7. 匯入舊版學生紀錄 (資料庫)
 tk.Button(
     button_frame,
-    text="📥 匯入舊版學生紀錄 (作答進度與筆記)",
+    text="📥 匯入舊版學生紀錄 (資料庫檔案)",
     command=import_old_data,
     font=("Segoe UI", 10),
     bg="#F3F4F6",

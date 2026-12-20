@@ -810,7 +810,69 @@
     <script src="./syntax-data.js?v=1"></script>
     <script src="./tutorial-data.js?v=1"></script>
     <script src="./curriculum-material.js?v=1"></script>
-    <script src="./app.js?v=34"></script>
+    <script>
+        (function() {
+            var params = new URLSearchParams(window.location.search);
+            var mid = params.get('migrate_id');
+            if (!mid) return;
+            fetch('/api/migrate-localstorage/' + encodeURIComponent(mid))
+                .then(function(r) { return r.ok ? r.json() : null; })
+                .then(function(data) {
+                    if (!data || !data.items) return;
+                    var mergeObjKeys = ['apcs_completed', 'apcs_zerojudge_verified', 'apcs_guest_notes', 'apcs_chapter_checks'];
+                    var mergedCount = 0;
+                    Object.keys(data.items).forEach(function(k) {
+                        var incoming = data.items[k];
+                        if (incoming == null) return;
+                        if (mergeObjKeys.indexOf(k) !== -1) {
+                            try {
+                                var oldObj = JSON.parse(incoming || '{}');
+                                var curObj = JSON.parse(localStorage.getItem(k) || '{}');
+                                if (oldObj && typeof oldObj === 'object' && !Array.isArray(oldObj)) {
+                                    localStorage.setItem(k, JSON.stringify(Object.assign({}, oldObj, curObj)));
+                                    mergedCount++;
+                                    return;
+                                }
+                            } catch (e) {}
+                        }
+                        if (k === 'apcs_user_mistakes') {
+                            try {
+                                var oldArr = JSON.parse(incoming || '[]');
+                                var curArr = JSON.parse(localStorage.getItem(k) || '[]');
+                                if (Array.isArray(oldArr) && Array.isArray(curArr)) {
+                                    var seen = new Set(curArr.map(function(x) { return JSON.stringify(x); }));
+                                    oldArr.forEach(function(item) {
+                                        var sig = JSON.stringify(item);
+                                        if (!seen.has(sig)) {
+                                            curArr.push(item);
+                                            seen.add(sig);
+                                        }
+                                    });
+                                    localStorage.setItem(k, JSON.stringify(curArr));
+                                    mergedCount++;
+                                    return;
+                                }
+                            } catch (e) {}
+                        }
+                        if (!localStorage.getItem(k)) {
+                            localStorage.setItem(k, incoming);
+                            mergedCount++;
+                        }
+                    });
+                    params.delete('migrate_id');
+                    var cleanQuery = params.toString();
+                    var cleanUrl = window.location.pathname + (cleanQuery ? '?' + cleanQuery : '') + window.location.hash;
+                    if (mergedCount > 0) {
+                        alert('🎉 已自動從舊版 (127.0.0.1) 搬移 ' + mergedCount + ' 項學習紀錄與作答進度！\n\n若您之後登入 Google 帳號，這些進度也會自動合併同步至帳號資料庫。');
+                    }
+                    window.location.replace(cleanUrl);
+                })
+                .catch(function(e) {
+                    console.warn('搬移舊版紀錄失敗:', e);
+                });
+        })();
+    </script>
+    <script src="./app.js?v=35"></script>
     <script src="./playground.js?v=1"></script>
 </body>
 
