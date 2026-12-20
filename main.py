@@ -597,6 +597,25 @@ def get_current_uid(
     return uid
 
 
+def _read_legacy_apcs_db_notes() -> Dict[str, str]:
+    """讀取舊版 data/apcs.db 的 notes 資料表，讓匯入的舊版記事本資料能自動顯示"""
+    if not os.path.exists(DB_PATH):
+        return {}
+    try:
+        conn = sqlite3.connect(DB_PATH)
+        cursor = conn.cursor()
+        cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='notes'")
+        if not cursor.fetchone():
+            conn.close()
+            return {}
+        cursor.execute("SELECT id, content FROM notes WHERE content IS NOT NULL AND TRIM(content) != ''")
+        rows = cursor.fetchall()
+        conn.close()
+        return {str(r[0]): str(r[1]) for r in rows}
+    except Exception:
+        return {}
+
+
 @app.get("/api/notes/{note_id}")
 def get_note(note_id: str, uid: str = Depends(get_current_uid)):
     conn = sqlite3.connect(USERS_DB_PATH)
@@ -606,6 +625,9 @@ def get_note(note_id: str, uid: str = Depends(get_current_uid)):
     conn.close()
     if row:
         return {"id": note_id, "content": row[0]}
+    legacy_notes = _read_legacy_apcs_db_notes()
+    if note_id in legacy_notes:
+        return {"id": note_id, "content": legacy_notes[note_id]}
     return {"id": note_id, "content": ""}
 
 
@@ -635,7 +657,10 @@ def get_all_notes(uid: str = Depends(get_current_uid)):
     cursor.execute("SELECT note_id, content FROM user_notes WHERE uid = ? AND TRIM(content) != ''", (uid,))
     rows = cursor.fetchall()
     conn.close()
-    return {row[0]: row[1] for row in rows}
+    merged = _read_legacy_apcs_db_notes()
+    for note_id, content in rows:
+        merged[note_id] = content
+    return merged
 
 
 @app.delete("/api/notes")
@@ -788,13 +813,31 @@ def consume_localstorage_migration(mid: str):
 
 
 LOCAL_SHARED_UID = "__local_shared__"
-LOCAL_SHARED_SKIP_KEYS = {"apcs_auth_token", "apcs_user_picture"}
+LOCAL_SHARED_SKIP_KEYS = {"apcs_auth_token", "apcs_user_picture", "apcs_gemini_api_key"}
 LOCAL_SHARED_MERGE_OBJ_KEYS = {
     "apcs_completed",
     "apcs_zerojudge_verified",
     "apcs_guest_notes",
     "apcs_chapter_checks",
 }
+
+
+def _attach_legacy_notes_to_local_items(items: Dict[str, str]) -> Dict[str, str]:
+    legacy_notes = _read_legacy_apcs_db_notes()
+    if not legacy_notes:
+        return items
+    current_notes: Dict[str, Any] = {}
+    if "apcs_guest_notes" in items:
+        try:
+            parsed = json.loads(items["apcs_guest_notes"])
+            if isinstance(parsed, dict):
+                current_notes = parsed
+        except Exception:
+            pass
+    merged_notes = dict(legacy_notes)
+    merged_notes.update(current_notes)
+    items["apcs_guest_notes"] = json.dumps(merged_notes, ensure_ascii=False)
+    return items
 
 
 def _merge_local_state_value(key: str, existing_val: Optional[str], incoming_val: str) -> str:
@@ -838,6 +881,7 @@ def get_local_shared_state():
     )
     items = {row[0]: row[1] for row in cursor.fetchall()}
     conn.close()
+    items = _attach_legacy_notes_to_local_items(items)
     return {"items": items}
 
 
@@ -859,6 +903,7 @@ async def sync_local_shared_state(request: Request):
         (LOCAL_SHARED_UID,),
     )
     existing = {row[0]: row[1] for row in cursor.fetchall()}
+    existing = _attach_legacy_notes_to_local_items(existing)
 
     for k, v in incoming.items():
         if not isinstance(k, str) or k in LOCAL_SHARED_SKIP_KEYS:
@@ -873,6 +918,13 @@ async def sync_local_shared_state(request: Request):
         cursor.execute(
             "INSERT OR REPLACE INTO user_data (uid, data_key, data_json) VALUES (?, ?, ?)",
             (LOCAL_SHARED_UID, k, merged_val),
+        )
+
+    # 若從舊版 apcs.db 合併了記事本資料，也一併寫入 data/users.db
+    if "apcs_guest_notes" in existing:
+        cursor.execute(
+            "INSERT OR REPLACE INTO user_data (uid, data_key, data_json) VALUES (?, ?, ?)",
+            (LOCAL_SHARED_UID, "apcs_guest_notes", existing["apcs_guest_notes"]),
         )
 
     conn.commit()

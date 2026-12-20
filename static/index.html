@@ -874,7 +874,7 @@
 
         // 本機共享資料庫同步：讓 localhost 與 127.0.0.1（以及不同瀏覽器）在未登入 Google 時也共用同一份 data/users.db
         (function() {
-            var SKIP_KEYS = { apcs_auth_token: true, apcs_user_picture: true };
+            var SKIP_KEYS = { apcs_auth_token: true, apcs_user_picture: true, apcs_gemini_api_key: true };
             var isSyncKey = function(k) {
                 return typeof k === 'string' && !SKIP_KEYS[k] && (k.indexOf('apcs_') === 0 || k.indexOf('saved_code_') === 0);
             };

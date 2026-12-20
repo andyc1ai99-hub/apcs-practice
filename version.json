@@ -1,9 +1,9 @@
 {
   "product": "APCS 學習小幫手",
-  "version": "1.3.7",
+  "version": "1.3.8",
   "github_repo": "andyc1ai99-hub/apcs-practice",
   "github_branch": "main",
-  "release_notes": "1. 實現 localhost 與 127.0.0.1（甚至不同瀏覽器）共用同一份本機資料庫 (data/users.db)：未登入 Google 時的作答成績、通過題目、解答程式碼、錯題本與筆記都會自動即時同步並雙向合併至 data/users.db；2. 搭配匯入舊版資料庫功能，換電腦或換版本時所有未登入紀錄也能完整保留。",
+  "release_notes": "1. 修復匯入舊版資料後看不到「記事本 / 隨身筆記」的問題：後端自動讀取並合併舊版 data/apcs.db 內的 notes 資料表，無論未登入（共享本機資料庫）或已登入 Google 帳號皆可立即看到所有舊版筆記；2. 確保 Gemini API Key 僅留存於瀏覽器端不送往後端。",
   "update": {
     "root_files": [
       "main.py",
