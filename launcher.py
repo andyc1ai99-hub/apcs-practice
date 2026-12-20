@@ -1,0 +1,293 @@
+from __future__ import annotations
+import json
+import subprocess
+import sys
+import time
+import urllib.request
+import webbrowser
+from pathlib import Path
+import tkinter as tk
+from tkinter import messagebox, simpledialog
+
+APP_ROOT = Path(__file__).resolve().parent
+VERSION_FILE = APP_ROOT / "version.json"
+ENV_FILE = APP_ROOT / ".env"
+UPDATER_FILE = APP_ROOT / "updater.py"
+RUNTIME_DIR = APP_ROOT / "runtime"
+SERVER_PID_FILE = RUNTIME_DIR / "server.pid"
+SERVER_URL = "http://127.0.0.1:8000/"
+BROWSER_URL = "http://localhost:8000/"
+SERVER_PORT = 8000
+
+
+def read_version() -> str:
+    try:
+        data = json.loads(VERSION_FILE.read_text(encoding="utf-8"))
+        return str(data.get("version", "0.0.0"))
+    except Exception:
+        return "0.0.0"
+
+
+def read_google_client_id() -> str:
+    if not ENV_FILE.exists():
+        return ""
+    try:
+        for line in ENV_FILE.read_text(encoding="utf-8", errors="ignore").splitlines():
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#") or "=" not in stripped:
+                continue
+            key, val = stripped.split("=", 1)
+            if key.strip() == "GOOGLE_CLIENT_ID":
+                return val.strip().strip('"').strip("'")
+    except Exception:
+        pass
+    return ""
+
+
+def save_google_client_id(client_id: str) -> None:
+    lines: list[str] = []
+    if ENV_FILE.exists():
+        lines = ENV_FILE.read_text(encoding="utf-8", errors="ignore").splitlines()
+    updated = False
+    new_lines: list[str] = []
+    for line in lines:
+        stripped = line.strip()
+        if stripped and not stripped.startswith("#") and "=" in stripped:
+            key, _ = stripped.split("=", 1)
+            if key.strip() == "GOOGLE_CLIENT_ID":
+                new_lines.append(f"GOOGLE_CLIENT_ID={client_id}")
+                updated = True
+                continue
+        new_lines.append(line)
+    if not updated:
+        if new_lines and new_lines[-1].strip():
+            new_lines.append("")
+        new_lines.append("# Google OAuth 2.0 Client ID")
+        new_lines.append(f"GOOGLE_CLIENT_ID={client_id}")
+    ENV_FILE.write_text("\n".join(new_lines) + "\n", encoding="utf-8")
+
+
+def stop_server() -> None:
+    if SERVER_PID_FILE.exists():
+        try:
+            pid_str = SERVER_PID_FILE.read_text(encoding="utf-8").strip()
+            if pid_str.isdigit():
+                if sys.platform == "win32":
+                    subprocess.run(["taskkill", "/PID", pid_str, "/T", "/F"], capture_output=True)
+                else:
+                    subprocess.run(["kill", "-TERM", pid_str], capture_output=True)
+        except Exception:
+            pass
+    deadline = time.time() + 3.0
+    while time.time() < deadline and is_server_ready():
+        time.sleep(0.2)
+
+
+def is_server_ready() -> bool:
+    try:
+        with urllib.request.urlopen(SERVER_URL, timeout=1.2):
+            return True
+    except Exception:
+        return False
+
+
+def start_server() -> bool:
+    if is_server_ready():
+        return True
+    RUNTIME_DIR.mkdir(parents=True, exist_ok=True)
+    log_path = RUNTIME_DIR / "server.log"
+    try:
+        log = open(log_path, "a", encoding="utf-8")
+        creationflags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) | getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        process = subprocess.Popen(
+            [sys.executable, "-m", "uvicorn", "main:app", "--host", "127.0.0.1", "--port", str(SERVER_PORT)],
+            cwd=str(APP_ROOT),
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            creationflags=creationflags,
+        )
+        SERVER_PID_FILE.write_text(str(process.pid), encoding="utf-8")
+    except Exception as exc:
+        messagebox.showerror("APCS 啟動失敗", f"無法啟動 APCS 服務：\n{exc}")
+        return False
+
+    deadline = time.time() + 15
+    while time.time() < deadline:
+        if is_server_ready():
+            return True
+        time.sleep(0.25)
+
+    messagebox.showerror("APCS 啟動失敗", "APCS 服務在 15 秒內沒有成功啟動。\n\n請檢查 runtime/server.log。")
+    return False
+
+
+def open_app():
+    if start_server():
+        webbrowser.open(BROWSER_URL)
+
+
+def configure_google_login():
+    current = read_google_client_id()
+    new_val = simpledialog.askstring(
+        "設定 Google 登入 (GOOGLE_CLIENT_ID)",
+        "請貼上 Google OAuth 2.0 用戶端 ID（結尾為 .apps.googleusercontent.com）：\n"
+        "※ 儲存後會自動寫入專案根目錄的 .env 檔案",
+        initialvalue=current,
+        parent=root,
+    )
+    if new_val is None:
+        return
+    cleaned = new_val.strip()
+    try:
+        save_google_client_id(cleaned)
+    except Exception as exc:
+        messagebox.showerror("儲存失敗", f"無法寫入 .env 檔案：\n{exc}")
+        return
+
+    if is_server_ready():
+        stop_server()
+        if start_server():
+            messagebox.showinfo("設定完成", "已儲存 GOOGLE_CLIENT_ID 並重新啟動 APCS 服務。\n請重新整理瀏覽器頁面即可使用 Google 登入。")
+    else:
+        messagebox.showinfo("設定完成", "已儲存 GOOGLE_CLIENT_ID 至 .env 檔案。\n請點擊「🚀 開啟 APCS 學習小幫手」啟動服務。")
+    refresh_status(schedule_next=False)
+
+
+def start_github_update():
+    if not UPDATER_FILE.exists():
+        messagebox.showerror("找不到更新程式", f"找不到：\n{UPDATER_FILE}")
+        return
+    try:
+        subprocess.Popen(
+            [sys.executable, str(UPDATER_FILE), "--github", "--app-root", str(APP_ROOT)],
+            cwd=str(APP_ROOT),
+        )
+    except Exception as exc:
+        messagebox.showerror("無法啟動更新器", str(exc))
+
+
+def start_local_update():
+    if not UPDATER_FILE.exists():
+        messagebox.showerror("找不到更新程式", f"找不到：\n{UPDATER_FILE}")
+        return
+    try:
+        subprocess.Popen(
+            [sys.executable, str(UPDATER_FILE), "--app-root", str(APP_ROOT)],
+            cwd=str(APP_ROOT),
+        )
+    except Exception as exc:
+        messagebox.showerror("無法啟動更新器", str(exc))
+
+
+def import_old_data():
+    import_script = APP_ROOT / "tools" / "import_student_data.py"
+    if import_script.exists():
+        try:
+            subprocess.Popen([sys.executable, str(import_script)], cwd=str(APP_ROOT))
+        except Exception as exc:
+            messagebox.showerror("無法啟動匯入程式", str(exc))
+    else:
+        messagebox.showerror("找不到匯入程式", f"找不到：\n{import_script}")
+
+
+def refresh_status(schedule_next: bool = True):
+    version_var.set(f"目前版本：v{read_version()}")
+    server_state = "執行中" if is_server_ready() else "尚未啟動"
+    google_state = "已設定" if read_google_client_id() else "未設定 (.env)"
+    server_var.set(f"服務狀態：{server_state}  ｜  Google 登入：{google_state}")
+    if schedule_next:
+        root.after(1500, refresh_status)
+
+
+root = tk.Tk()
+root.title("APCS 學習小幫手 Launcher")
+root.geometry("540x480")
+root.minsize(500, 460)
+root.resizable(False, False)
+root.configure(bg="#F9FAFB")
+
+main = tk.Frame(root, padx=28, pady=20, bg="#F9FAFB")
+main.pack(fill="both", expand=True)
+
+tk.Label(main, text="🚀 APCS 學習小幫手", font=("Segoe UI", 22, "bold"), bg="#F9FAFB", fg="#111827").pack(pady=(2, 4))
+version_var = tk.StringVar(value=f"目前版本：v{read_version()}")
+tk.Label(main, textvariable=version_var, font=("Segoe UI", 11), bg="#F9FAFB", fg="#374151").pack()
+server_var = tk.StringVar(value="服務狀態：檢查中…")
+tk.Label(main, textvariable=server_var, font=("Segoe UI", 10), fg="#6B7280", bg="#F9FAFB").pack(pady=(2, 14))
+
+button_frame = tk.Frame(main, bg="#F9FAFB")
+button_frame.pack(fill="x")
+
+# 1. 開啟 APCS
+tk.Button(
+    button_frame,
+    text="🚀 開啟 APCS 學習小幫手",
+    command=open_app,
+    font=("Segoe UI", 12, "bold"),
+    bg="#2563EB",
+    fg="white",
+    relief="flat",
+    height=2
+).pack(fill="x", pady=(0, 8))
+
+# 2. GitHub 線上檢查更新
+tk.Button(
+    button_frame,
+    text="🌐 線上檢查更新 (GitHub 雲端一鍵下載)",
+    command=start_github_update,
+    font=("Segoe UI", 11, "bold"),
+    bg="#10B981",
+    fg="white",
+    relief="flat",
+    height=1
+).pack(fill="x", pady=(0, 6))
+
+# 3. 設定 Google 登入 (.env)
+tk.Button(
+    button_frame,
+    text="⚙️ 設定 Google 登入 (GOOGLE_CLIENT_ID)",
+    command=configure_google_login,
+    font=("Segoe UI", 10),
+    bg="#F3F4F6",
+    fg="#1F2937",
+    relief="solid",
+    bd=1,
+    height=1
+).pack(fill="x", pady=(0, 6))
+
+# 4. 隨身碟更新 (USB)
+tk.Button(
+    button_frame,
+    text="📁 隨身碟/離線更新 (USB 資料夾)",
+    command=start_local_update,
+    font=("Segoe UI", 10),
+    bg="#F3F4F6",
+    fg="#1F2937",
+    relief="solid",
+    bd=1,
+    height=1
+).pack(fill="x", pady=(0, 6))
+
+# 5. 匯入舊版學生紀錄
+tk.Button(
+    button_frame,
+    text="📥 匯入舊版學生紀錄 (作答進度與筆記)",
+    command=import_old_data,
+    font=("Segoe UI", 10),
+    bg="#F3F4F6",
+    fg="#1F2937",
+    relief="solid",
+    bd=1,
+    height=1
+).pack(fill="x")
+
+tk.Label(
+    main,
+    text="支援 GitHub 雲端線上一鍵自動更新 ｜ 隨身碟離線安全更新 ｜ 學生作答全面保護",
+    font=("Segoe UI", 8),
+    fg="#6B7280",
+    bg="#F9FAFB"
+).pack(pady=(14, 0))
+
+refresh_status()
+root.mainloop()

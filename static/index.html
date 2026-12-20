@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APCS 學習小幫手</title>
+    <link rel="stylesheet" href="./style.css?v=33">
+    <!-- Load marked.js for Markdown parsing -->
+    <script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Load Chart.js for Radar Chart -->
+    <script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Load Monaco Editor -->
+    <script crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js"></script>
+    <!-- Load Pyodide -->
+    <!-- Pyodide 0.26.2：修正與 RequireJS/AMD 共存時的 ErrorStackParser 相容性問題 -->
+    <script crossorigin="anonymous" src="https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js"></script>
+    <script>
+        MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] }
+        };
+        // 立即注入 Google Identity Services 並追蹤載入狀態；MathJax 維持延遲載入以提升首頁效能
+        window.__gsiLoadFailed = false;
+        window.addEventListener('DOMContentLoaded', function() {
+            if (!document.getElementById('google-gsi-script')) {
+                var gsi = document.createElement('script');
+                gsi.id = 'google-gsi-script';
+                gsi.src = 'https://accounts.google.com/gsi/client';
+                gsi.async = true;
+                gsi.defer = true;
+                gsi.onload = function() {
+                    window.__gsiLoadFailed = false;
+                };
+                gsi.onerror = function() {
+                    window.__gsiLoadFailed = true;
+                };
+                document.head.appendChild(gsi);
+            }
+            setTimeout(function() {
+                if (!document.getElementById('MathJax-script')) {
+                    var mj = document.createElement('script');
+                    mj.src = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js';
+                    mj.id = 'MathJax-script';
+                    mj.async = true;
+                    document.head.appendChild(mj);
+                }
+            }, 500);
+        });
+    </script>
+</head>
+
+<body>
+    <header>
+        <div class="header-logo" onclick="window.location.reload()" title="回到首頁" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ') window.location.reload()">
+            <span class="logo-icon">🚀</span>
+            <h1 class="logo-title">APCS 學習小幫手</h1>
+        </div>
+        <div class="header-actions">
+            <!-- 1. 筆記本圖示按鈕 -->
+            <div class="header-icon-btn-wrap">
+                <button id="btn-notebook" class="header-icon-btn" aria-label="我的筆記本">📓</button>
+                <span class="header-icon-tooltip">我的筆記本</span>
+            </div>
+
+            <!-- 2. 設定圖示按鈕 (含下拉選單) -->
+            <div class="settings-container header-icon-btn-wrap">
+                <button id="btn-settings" class="header-icon-btn" aria-label="設定">⚙️</button>
+                <span class="header-icon-tooltip">設定</span>
+                <div id="settings-menu" class="settings-dropdown hidden">
+                    <div class="settings-dropdown-header">系統設定</div>
+                    <div class="settings-dropdown-content">
+                        <a href="./api_tutorial.html" class="btn btn-secondary"
+                            style="width: 100%; margin-top: 0; text-align: center; text-decoration: none; display: block; box-sizing: border-box;">🔑 API Key 申請教學</a>
+                        <a href="/api/download/project" download="APCS_練習器_v1.2.0.zip" class="btn btn-primary"
+                            style="width: 100%; margin-top: 8px; text-align: center; text-decoration: none; display: block; box-sizing: border-box; background: #059669; color: white;" title="下載整包 APCS 練習器專案原始碼壓縮檔">📦 下載專案原始碼 (v1.2.0)</a>
+                        <button id="btn-zerojudge-import" class="btn btn-secondary"
+                            style="width: 100%; margin-top: 8px;">ZeroJudge 匯入題庫</button>
+                        <button id="btn-open-clear-modal" class="btn btn-secondary"
+                            style="width: 100%; margin-top: 8px;">🗑️ 清除系統資訊</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. 帳號區塊 -->
+            <div id="auth-container" class="auth-container">
+                <div id="auth-logged-out" class="auth-logged-out">
+                    <div id="g-sign-in-btn"></div>
+                    <button id="auth-fallback-login" class="auth-fallback-login hidden" type="button">🔐 Google 登入</button>
+                    <span id="auth-notice" class="auth-notice hidden"></span>
+                </div>
+                <div id="auth-logged-in" class="auth-logged-in hidden">
+                    <div class="user-avatar-wrap">
+                        <span class="user-avatar" id="user-avatar">👤</span>
+                        <div class="user-tooltip">
+                            <div class="user-tooltip-name" id="user-tooltip-name"></div>
+                            <div class="user-tooltip-email" id="user-tooltip-email"></div>
+                            <button id="btn-logout" class="btn-logout-tooltip">登出</button>
+                        </div>
+                    </div>
+                    <span id="user-display-name" class="user-display-name"></span>
+                </div>
+            </div>
+        </div>
+
+    </header>
+    <!-- Notebook Modal (我的筆記本總覽) -->
+    <div id="notebook-modal" class="notebook-modal hidden">
+        <div class="notebook-modal-content">
+            <div class="notebook-modal-header">
+                <div class="notebook-modal-title">
+                    <h2>📓 我的筆記本</h2>
+                    <span id="notebook-count" class="notebook-count-badge">0 則筆記</span>
+                </div>
+                <button id="btn-close-notebook" class="notebook-close" title="關閉">&times;</button>
+            </div>
+            <div class="notebook-toolbar">
+                <div class="notebook-search-wrapper">
+                    <span class="notebook-search-icon">🔍</span>
+                    <input id="notebook-search-input" class="notebook-search-input" type="text" placeholder="搜尋筆記內容、標題或分類..." autocomplete="off">
+                    <button id="btn-clear-notebook-search" class="notebook-search-clear hidden" title="清除搜尋">&times;</button>
+                </div>
+                <div class="notebook-category-tabs">
+                    <button class="notebook-cat-btn active" data-cat="all">全部 (<span id="count-all">0</span>)</button>
+                    <button class="notebook-cat-btn" data-cat="tutorial">📚 教學筆記 (<span id="count-tutorial">0</span>)</button>
+                    <button class="notebook-cat-btn" data-cat="problem">💻 實作/觀念題 (<span id="count-problem">0</span>)</button>
+                    <button class="notebook-cat-btn" data-cat="global">📝 隨身筆記 (<span id="count-global">0</span>)</button>
+                </div>
+                <button id="btn-ai-notebook" class="btn btn-secondary btn-sm" style="margin-left: 10px; height: 32px;" title="AI 整理目前列表的筆記並出題">🤖 讓 AI 複習筆記</button>
+            </div>
+            <div id="notebook-list" class="notebook-list">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+    </div>
+    <div id="zerojudge-modal" class="import-modal hidden">
+        <div class="import-modal-content">
+            <div class="import-modal-header">
+                <h2>ZeroJudge 題目匯入預覽</h2>
+                <button id="btn-close-zerojudge" class="import-close" title="關閉">×</button>
+            </div>
+            <div class="import-toolbar">
+                <label for="zerojudge-page">APCS 清單頁</label>
+                <input id="zerojudge-page" type="number" min="1" value="1">
+                <button id="btn-load-zerojudge" class="btn btn-primary">載入清單</button>
+                <span id="zerojudge-page-info" class="import-status"></span>
+            </div>
+            <div class="import-actions">
+                <button id="btn-select-zerojudge" class="btn btn-secondary">全選本頁</button>
+                <button id="btn-preview-zerojudge" class="btn btn-primary">擷取勾選題目預覽</button>
+                <button id="btn-import-zerojudge" class="btn btn-primary">匯入已完成預覽</button>
+                <span id="zerojudge-status" class="import-status"></span>
+            </div>
+            <div id="zerojudge-list" class="zerojudge-list"></div>
+        </div>
+    </div>
+    <div class="container">
+        <!-- Sidebar: Problem List -->
+        <aside class="sidebar">
+            <div class="tabs">
+                <button id="tab-tutorial" class="tab-btn">Python 教學</button>
+                <div id="tutorial-menu" class="tutorial-menu hidden"></div>
+                <div id="problem-list" class="hidden">
+                    <!-- Dynamically populated -->
+                </div>
+                <button id="tab-prog" class="tab-btn active">實作題</button>
+                <button id="tab-playground" class="tab-btn" style="background: linear-gradient(135deg, #059669 0%, #10B981 100%); color: white;">💻 程式練習器</button>
+                <button id="tab-conc" class="tab-btn">觀念題</button>
+                <button id="tab-mock" class="tab-btn" style="background-color: #4F46E5; color: white;">🚀 模擬考</button>
+                <button id="tab-daily" class="tab-btn" style="background-color: #F59E0B; color: white;">🎯 每日特訓</button>
+                <button id="tab-debug" class="tab-btn" style="background-color: #EF4444; color: white;">💣 拆彈營 (Debug)</button>
+            </div>
+        </aside>
+
+        <div class="resizer" id="resizer-sidebar"></div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <section id="welcome-section" class="welcome-section">
+                <h1>APCS 學習小幫手</h1>
+                <p>歡迎使用 APCS 學習小幫手，從左側選擇題目開始練習。</p>
+                <div class="welcome-features">
+                    <div><h3>實作題</h3><p>撰寫 Python 程式、輸入測資並立即執行。</p></div>
+                    <div><h3>觀念題</h3><p>透過選擇題檢查 Python 程式觀念，完成後查看詳解。</p></div>
+                    <div><h3>個人筆記</h3><p>每一題都能開啟筆記本，整理自己的解題想法。</p></div>
+                </div>
+            </section>
+            <section id="tutorial-section" class="tutorial-section hidden">
+                <div class="tutorial-hero"><span class="tutorial-kicker">APCS Python 學習路線</span><h1>從看懂程式，到寫出解法</h1><p>先理解工具要解決什麼問題，再用短短的 Python 範例練習。建議按照難度由淺入深學習。</p></div>
+                <div id="tutorial-levels" class="tutorial-levels"></div>
+                <article id="tutorial-content" class="tutorial-content"></article>
+            </section>
+            <section id="syntax-section" class="tutorial-section hidden">
+                <div class="tutorial-hero"><span class="tutorial-kicker">Python 語法查詢</span><h1>完整語法總覽</h1><p>依照類別查詢 Python 語法。每個項目都有使用方式、範例與初學者提醒。</p></div>
+                <div id="syntax-content" class="syntax-content"></div>
+            </section>
+            <section id="mock-section" class="tutorial-section hidden" style="padding: 20px;">
+                <div class="tutorial-hero">
+                    <span class="tutorial-kicker">APCS 微型模擬考</span>
+                    <h1>12 題綜合練習</h1>
+                    <p>目前版本每次隨機抽取 10 題觀念題 + 2 題實作題，限時 150 分鐘。交卷後會顯示能力分析；這是練習模式，不等同正式 APCS 考試。</p>
+                </div>
+                <div id="mock-start-view" style="text-align: center; padding: 40px;">
+                    <button id="btn-start-mock" class="btn btn-primary" style="font-size: 1.2rem; padding: 12px 24px;">開始微型模擬考（150 分鐘）</button>
+                </div>
+                <div id="mock-exam-view" class="hidden">
+                    <div style="display: flex; justify-content: space-between; align-items: center; background: #374151; padding: 10px 20px; border-radius: 8px; margin-bottom: 20px;">
+                        <h2 style="margin: 0; color: white;">測驗進行中</h2>
+                        <div style="font-size: 1.5rem; color: #F87171; font-weight: bold; font-variant-numeric: tabular-nums;" id="mock-timer">150:00</div>
+                        <button id="btn-submit-mock" class="btn btn-primary">交卷</button>
+                    </div>
+                    <div id="mock-question-nav" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;"></div>
+                    <div id="mock-question-container"></div>
+                </div>
+                <div id="mock-result-view" class="hidden" style="text-align: center;">
+                    <h2>測驗結果與能力雷達圖</h2>
+                    <div style="max-width: 500px; margin: 0 auto;">
+                        <canvas id="mock-radar-chart"></canvas>
+                    </div>
+                    <div id="mock-analysis-text" style="margin-top: 20px; font-size: 1.1rem; line-height: 1.6; padding: 20px; background: var(--bg-card); border-radius: 8px;"></div>
+                    <button id="btn-retry-mock" class="btn btn-secondary" style="margin-top: 20px;">重新測驗</button>
+                </div>
+            </section>
+            <section id="daily-section" class="daily-section hidden">
+                <div class="daily-page">
+                    <div class="daily-hero">
+                        <div class="daily-kicker">🎯 每日特訓</div>
+                        <h1>今天練 5 題，專門補你需要的地方</h1>
+                        <p>每日特訓會優先安排最近答錯的題目，再從現有題庫補上同類練習。題目每天固定，不會因為重新整理就換掉。</p>
+                    </div>
+                    <div id="daily-list"></div>
+                </div>
+                <div id="daily-problem-view" class="hidden">
+                    <button id="btn-daily-back" class="btn btn-secondary daily-back-btn" type="button">← 回到今日特訓</button>
+                    <div id="daily-problem-content"></div>
+                    <div id="daily-problem-interactive"></div>
+                </div>
+            </section>
+            
+            <!-- Debug Bootcamp Section -->
+            <section id="debug-section" class="tutorial-section hidden" style="padding: 20px;">
+                <div class="tutorial-hero">
+                    <span class="tutorial-kicker">💣 找 Bug 拆彈營</span>
+                    <h1>你能找出這段程式碼的致命錯誤嗎？</h1>
+                    <p>系統會隨機挑選題目，並由 AI 產生一段有潛在錯誤的程式碼。請直接修改它，點擊「拆彈」驗證是否修正成功！</p>
+                </div>
+                <div id="debug-bootcamp-ui" style="margin-top: 20px;">
+                    <button id="btn-start-debug" class="btn btn-primary" style="font-size: 1.1rem;">🎲 隨機抽取任務</button>
+                    <div id="debug-status" style="margin-top: 10px; font-weight: bold; color: #4F46E5;"></div>
+                    
+                    <div id="debug-workspace" class="hidden" style="margin-top: 20px;">
+                        <h2 id="debug-problem-title" style="margin-bottom: 5px;"></h2>
+                        <a id="debug-problem-link" href="#" target="_blank" style="color: #4F46E5; text-decoration: underline; margin-bottom: 15px; display: inline-block;">查看原題目說明</a>
+                        
+                        <div id="debug-editor-container" style="height: 300px; margin-bottom: 15px; border: 1px solid #ccc;"></div>
+                        
+                        <button id="btn-submit-debug" class="btn btn-primary" style="background-color: #EF4444; color: white;">💣 拆彈 (Submit)</button>
+                        <pre id="debug-result" style="margin-top: 15px; background: #F3F4F6; padding: 10px; border-radius: 5px;"></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Python 程式練習器 (Playground Section) -->
+            <section id="playground-section" class="playground-section hidden">
+                <div class="playground-hero">
+                    <div class="playground-hero-info">
+                        <span class="playground-kicker">💻 APCS 程式練習器</span>
+                        <h1>自由練習與測資沙盒 (Python Playground)</h1>
+                        <p>專為 APCS 學習者設計：預設使用 Python 編輯器，支援最多 3 組 APCS 經典輸入範例測資、結果輸出、智慧引導除錯說明（嚴格不破梗給解答代碼）以及實作題小老師協助指引。</p>
+                    </div>
+                    <div class="playground-toolbar">
+                        <div class="playground-preset-dropdown-wrap">
+                            <button id="btn-toggle-presets" class="btn btn-secondary btn-sm" type="button" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 500;" title="點擊展開 APCS 題型範本選單">
+                                <span>📂</span> 載入範例 <span style="font-size: 0.75rem; opacity: 0.8;">▾</span>
+                            </button>
+                            <div id="playground-presets-menu" class="playground-presets-menu hidden">
+                                <div class="preset-menu-header">APCS 經典題型範本</div>
+                                <button class="preset-menu-item" data-preset="empty">📝 自由空白練習</button>
+                                <button class="preset-menu-item" data-preset="apcs_sum">➕ 兩數相加與倍數判斷 (3 組測資)</button>
+                                <button class="preset-menu-item" data-preset="apcs_grades">📊 成績指標與及格統計 (3 組測資)</button>
+                                <button class="preset-menu-item" data-preset="apcs_palindrome">🔤 字串反轉與迴文檢測 (3 組測資)</button>
+                                <button class="preset-menu-item" data-preset="apcs_triangle">📐 三角形判定與最大邊 (3 組測資)</button>
+                            </div>
+                            <!-- 隱藏保留 select 以維持向後相容 -->
+                            <select id="playground-preset-select" style="display: none;">
+                                <option value="empty">-- 自由空白練習 --</option>
+                                <option value="apcs_sum">【APCS 經典入門】兩數相加與倍數判斷 (3 組測資)</option>
+                                <option value="apcs_grades">【APCS 實作基礎】成績指標與及格統計 (3 組測資)</option>
+                                <option value="apcs_palindrome">【APCS 字串處理】字串反轉與迴文檢測 (3 組測資)</option>
+                                <option value="apcs_triangle">【APCS 陣列枚舉】三角形判定與最大邊 (3 組測資)</option>
+                            </select>
+                        </div>
+                        <div class="playground-tool-buttons">
+                            <button id="btn-playground-reset" class="btn btn-secondary btn-sm" title="重設回當前範本程式碼">🔄 重設代碼</button>
+                            <button id="btn-playground-clear-output" class="btn btn-secondary btn-sm" title="清空執行輸出">🧹 清空輸出</button>
+                            <button id="btn-playground-copy-code" class="btn btn-secondary btn-sm" title="複製編輯器程式碼">📋 複製代碼</button>
+                            <a href="/api/download/project" download="APCS_練習器_v1.2.0.zip" class="btn btn-secondary btn-sm" title="下載整包 APCS 專案原始碼壓縮檔 (v1.2.0)" style="text-decoration: none; display: inline-flex; align-items: center; gap: 4px; color: inherit;">📦 下載專案包</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 實作題小老師指引橫幅 (Tutor Guidance Bar) -->
+                <div class="playground-tutor-banner">
+                    <div class="tutor-banner-header">
+                        <div class="tutor-avatar-badge">🤖</div>
+                        <div>
+                            <strong>實作題小老師陪練指引</strong>
+                            <div class="tutor-banner-subtitle">解題卡住了嗎？跟隨小老師的 APCS 思考階梯，自己一步步理清頭緒！</div>
+                        </div>
+                    </div>
+                    <div class="tutor-quick-tips">
+                        <button class="tutor-chip-btn" id="btn-tutor-step-guide">🧭 解題 4 步心法</button>
+                        <button class="tutor-chip-btn" id="btn-tutor-edge-cases">🧪 經典邊界測資檢查清單</button>
+                        <button class="tutor-chip-btn" id="btn-tutor-debug-mindset">🎯 找 Bug 除錯思維</button>
+                        <button class="tutor-chip-btn tutor-chip-primary" id="btn-tutor-ask-ai">💬 呼叫 AI 小老師指引本題</button>
+                    </div>
+                    <!-- 可展開的即時指引內容區 -->
+                    <div id="tutor-guide-expand-card" class="tutor-expand-card hidden">
+                        <div class="tutor-expand-header">
+                            <span id="tutor-expand-title" class="tutor-expand-title">🧭 解題 4 步心法</span>
+                            <button id="btn-tutor-expand-close" class="tutor-expand-close" title="收合">&times;</button>
+                        </div>
+                        <div id="tutor-expand-body" class="tutor-expand-body markdown-body"></div>
+                    </div>
+                </div>
+
+                <!-- 練習器主要工作區域 (Editor + Test Cases + Output) -->
+                <div class="playground-grid">
+                    <!-- 左欄：Python 程式碼編輯區 -->
+                    <div class="playground-editor-pane">
+                        <div class="pane-header">
+                            <div class="pane-title">
+                                <span>🐍 Python 3 程式碼編輯器</span>
+                                <span class="editor-lang-tag">Python 3 / Monaco</span>
+                            </div>
+                            <div class="pane-actions">
+                                <span id="playground-editor-status" class="editor-status-text">就緒</span>
+                            </div>
+                        </div>
+                        <div id="playground-editor-container" class="playground-editor-container"></div>
+                        <div class="playground-action-bar">
+                            <button id="btn-playground-run" class="btn btn-primary btn-run-large">
+                                <span class="btn-icon">▶️</span> 執行當前範例測資
+                            </button>
+                            <button id="btn-playground-run-all" class="btn btn-secondary">
+                                <span class="btn-icon">⚡</span> 批次測試 3 組範例
+                            </button>
+                            <button id="btn-playground-explain-error" class="btn btn-explain-error" title="點擊顯示錯誤詳細成因與修改方向（引導式學習，嚴格不提供詳解程式碼）">
+                                <span class="btn-icon">🔍</span> 錯誤說明與改善方向
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 右欄：輸入資料格 (最多 3 組範例) 與輸出框 -->
+                    <div class="playground-io-pane">
+                        <!-- 輸入資料格：支援最多 3 組範例切換 -->
+                        <div class="playground-sample-card">
+                            <div class="sample-tabs-header">
+                                <div class="sample-title-group">
+                                    <span class="sample-label">📥 輸入資料格 (標準輸入 stdin)</span>
+                                    <span class="sample-hint">APCS 常見測資規格 (最多 3 組範例)</span>
+                                </div>
+                                <div class="sample-tabs">
+                                    <button class="sample-tab-btn active" data-sample="1" id="tab-sample-1">範例 1 🎯</button>
+                                    <button class="sample-tab-btn" data-sample="2" id="tab-sample-2">範例 2</button>
+                                    <button class="sample-tab-btn" data-sample="3" id="tab-sample-3">範例 3</button>
+                                </div>
+                            </div>
+
+                            <div class="sample-box-container">
+                                <!-- 範例 1 -->
+                                <div class="sample-panel" id="sample-panel-1">
+                                    <div class="sample-meta-row">
+                                        <span class="sample-tag">目前啟用的輸入範例：第 1 組</span>
+                                        <button class="btn-copy-sample" data-target="playground-input-1">📋 複製測資</button>
+                                    </div>
+                                    <textarea id="playground-input-1" class="playground-textarea" rows="4" placeholder="在此輸入範例 1 的測資 (stdin)..."></textarea>
+                                    <div class="expected-output-wrap">
+                                        <label for="playground-expected-1">範例 1 預期輸出 (選填，方便對照 APCS 標準答案)：</label>
+                                        <textarea id="playground-expected-1" class="playground-textarea-expected" rows="2" placeholder="在此輸入範例 1 的預期輸出 (stdout)..."></textarea>
+                                    </div>
+                                </div>
+                                <!-- 範例 2 -->
+                                <div class="sample-panel hidden" id="sample-panel-2">
+                                    <div class="sample-meta-row">
+                                        <span class="sample-tag">目前啟用的輸入範例：第 2 組</span>
+                                        <button class="btn-copy-sample" data-target="playground-input-2">📋 複製測資</button>
+                                    </div>
+                                    <textarea id="playground-input-2" class="playground-textarea" rows="4" placeholder="在此輸入範例 2 的測資 (stdin)..."></textarea>
+                                    <div class="expected-output-wrap">
+                                        <label for="playground-expected-2">範例 2 預期輸出 (選填，方便對照 APCS 標準答案)：</label>
+                                        <textarea id="playground-expected-2" class="playground-textarea-expected" rows="2" placeholder="在此輸入範例 2 的預期輸出 (stdout)..."></textarea>
+                                    </div>
+                                </div>
+                                <!-- 範例 3 -->
+                                <div class="sample-panel hidden" id="sample-panel-3">
+                                    <div class="sample-meta-row">
+                                        <span class="sample-tag">目前啟用的輸入範例：第 3 組</span>
+                                        <button class="btn-copy-sample" data-target="playground-input-3">📋 複製測資</button>
+                                    </div>
+                                    <textarea id="playground-input-3" class="playground-textarea" rows="4" placeholder="在此輸入範例 3 的測資 (stdin)..."></textarea>
+                                    <div class="expected-output-wrap">
+                                        <label for="playground-expected-3">範例 3 預期輸出 (選填，方便對照 APCS 標準答案)：</label>
+                                        <textarea id="playground-expected-3" class="playground-textarea-expected" rows="2" placeholder="在此輸入範例 3 的預期輸出 (stdout)..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 輸出框與狀態 -->
+                        <div class="playground-output-card">
+                            <div class="output-header">
+                                <div class="output-title">
+                                    <span>📤 執行結果輸出 (stdout / stderr)</span>
+                                </div>
+                                <div class="output-status-tags" id="playground-status-tags">
+                                    <span class="status-tag status-idle" id="playground-badge-status">待執行</span>
+                                    <span class="status-tag status-time hidden" id="playground-badge-time">0 ms</span>
+                                    <span class="status-tag status-verify hidden" id="playground-badge-match">-</span>
+                                </div>
+                            </div>
+                            <pre id="playground-output-data" class="playground-output-data">點擊「執行當前範例測資」開始運行 Python 程式...</pre>
+                        </div>
+
+                        <!-- 錯誤說明卡片（點擊「錯誤說明與改善方向」按鈕才顯示） -->
+                        <div id="playground-error-explanation" class="playground-error-card hidden">
+                            <div class="error-card-header">
+                                <div class="error-card-title">
+                                    <span class="error-card-icon">🔍</span>
+                                    <strong>錯誤說明與建議修改方向</strong>
+                                    <span class="error-badge-guided">💡 引導式自主學習｜嚴格不給解答程式碼</span>
+                                </div>
+                                <button id="btn-close-error-card" class="error-card-close" title="收合">&times;</button>
+                            </div>
+                            <div id="playground-error-content" class="error-card-body markdown-body">
+                                <!-- 智慧錯誤診斷內容動態渲染於此 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <div class="problem-section hidden" id="problem-section">
+                <h2 id="problem-title">請選擇題目</h2>
+                <span id="problem-level" class="badge"></span>
+                <div id="problem-source" class="problem-source" style="margin-bottom: 8px;"></div>
+                <div id="zerojudge-verification" class="zerojudge-verification hidden">
+                    <label>
+                        <input id="zerojudge-verified" type="checkbox">
+                        我已在 ZeroJudge 完成測驗驗證
+                    </label>
+                </div>
+                <div id="problem-desc" class="markdown-body">
+                    <!-- Markdown content goes here -->
+                </div>
+
+                <div id="concept-options" class="hidden" style="margin-top: 20px;">
+                    <!-- Options for concept questions -->
+                </div>
+                <div id="concept-feedback" style="margin-top: 10px; font-weight: bold;"></div>
+
+                <div id="conc-solution-section" class="concept-solution-section hidden">
+                    <button id="btn-conc-solution" class="btn btn-secondary">查看詳解</button>
+                    <div id="conc-solution-text" class="hidden markdown-body concept-solution-text"></div>
+                </div>
+
+                <div id="related-ai-section" class="hidden" style="margin-top: 24px; padding: 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card);">
+                    <h3 style="margin: 0 0 8px;">延伸練習</h3>
+                    <p id="related-ai-description" style="margin: 0 0 14px; color: var(--text-muted);"></p>
+                    <div id="related-ai-list" style="display: flex; flex-wrap: wrap; gap: 10px;"></div>
+                </div>
+
+                <div id="source-concept-section" class="hidden" style="margin-top: 16px; padding: 14px 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card);">
+                    <button id="btn-source-concept" type="button" class="btn btn-secondary" style="margin: 0;"></button>
+                </div>
+
+                <div class="problem-action-bar" style="display: flex; gap: 10px; margin: 16px 0 8px; align-items: center; flex-wrap: wrap;">
+                    <button id="btn-hint" class="btn btn-secondary" style="display: none;">💡 顯示提示</button>
+                    <button id="btn-solution" class="btn btn-solution-unlocked" style="display: none;">🔍 檢視答案與詳解</button>
+                    <span id="solution-locked-hint" class="solution-locked-badge" style="display: none;">🔒 完成本題通過測資後解鎖詳解</span>
+                </div>
+                <!-- 相容舊版容器 -->
+                <div id="hint-text" class="hidden" style="display: none !important;"></div>
+                <pre id="solution-text" class="hidden" style="display: none !important;"></pre>
+
+                <div class="note-section"
+                    style="margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1rem;">
+                    <h3>個人筆記</h3>
+                    <textarea id="personal-note" rows="5" placeholder="在這裡寫下你的心得..."
+                        style="width: 100%; padding: 0.5rem; margin-top: 0.5rem; border: 1px solid var(--border); border-radius: 4px; resize: vertical;"></textarea>
+                    <button id="btn-open-note" class="btn btn-secondary">開啟筆記本</button>
+                    <div style="margin-top: 0.5rem;">
+                        <button id="btn-save-note" class="btn btn-primary">儲存筆記</button>
+                        <span id="note-feedback" style="color: #10B981; margin-left: 10px; font-weight: bold;"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="resizer hidden" id="resizer-editor"></div>
+
+            <div class="editor-section hidden" id="editor-section">
+                <h3>程式碼編輯區 (Python)</h3>
+                <div id="editor-container"></div>
+
+                <div
+                    style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 0.5rem;">
+                    <h3 style="margin: 0;">標準輸入 (stdin)</h3>
+                    <div id="sample-selectors" style="display: flex; gap: 4px;"></div>
+                </div>
+                <textarea id="input-data" rows="4" placeholder="在此輸入測試資料..."></textarea>
+
+                <div class="actions">
+                    <button id="btn-run" class="btn btn-primary">執行程式</button>
+                    <button id="btn-prog-explain-error" class="btn btn-explain-error" title="顯示錯誤詳細成因與修改方向（引導式學習，嚴格不提供詳解程式碼）">🔍 錯誤說明與改善方向</button>
+                    <button id="btn-send-to-playground" class="btn btn-secondary" title="將當前題目代碼與範例測資帶入程式練習器自由測試">🚀 移至程式練習器</button>
+                    <button id="btn-analyze-perf" class="btn btn-secondary">📊 效能趨勢分析</button>
+                    <button id="btn-teacher-studio" class="btn btn-secondary hidden">教師工作室 (隱藏測資)</button>
+                </div>
+
+                <h3>執行結果輸出 (stdout/stderr)</h3>
+                <pre id="output-data"></pre>
+
+                <!-- 實作題錯誤說明卡片（點擊「錯誤說明與改善方向」按鈕才顯示） -->
+                <div id="prog-error-explanation" class="playground-error-card hidden" style="margin-top: 12px;">
+                    <div class="error-card-header">
+                        <div class="error-card-title">
+                            <span class="error-card-icon">🔍</span>
+                            <strong>實作題錯誤說明與建議修改方向</strong>
+                            <span class="error-badge-guided">💡 引導模式｜嚴格不給解答程式碼</span>
+                        </div>
+                        <button id="btn-close-prog-error-card" class="error-card-close" title="收合">&times;</button>
+                    </div>
+                    <div id="prog-error-content" class="error-card-body markdown-body"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 效能趨勢分析（實驗性） -->
+    <div id="perf-chart-container" class="perf-modal hidden" role="dialog" aria-modal="true" aria-labelledby="perf-analysis-title">
+        <div class="perf-modal-content">
+            <div class="perf-modal-header">
+                <div>
+                    <div class="perf-modal-kicker">程式效能學習工具</div>
+                    <h2 id="perf-analysis-title">📊 效能趨勢分析（實驗性）</h2>
+                </div>
+                <button id="btn-close-perf-chart" class="perf-modal-close" type="button" aria-label="關閉效能分析">×</button>
+            </div>
+
+            <div class="perf-modal-notice">
+                <strong>這不是正式的 Big-O 判定。</strong>
+                系統會將程式分別用 N=10、100、1000 的測試資料執行，觀察執行時間如何成長。
+                目前主要適合「第一行是 N，後續可接受 N 筆整數資料」的簡單 APCS 題型；其他輸入格式可能無法可靠分析。
+            </div>
+
+            <div id="perf-analysis-result" class="perf-analysis-result">準備分析…</div>
+
+            <div class="perf-chart-wrap">
+                <canvas id="perf-chart"></canvas>
+            </div>
+
+            <div class="perf-table-wrap">
+                <table class="perf-table">
+                    <thead>
+                        <tr>
+                            <th>資料規模 N</th>
+                            <th>執行時間</th>
+                            <th>狀態</th>
+                        </tr>
+                    </thead>
+                    <tbody id="perf-analysis-table-body"></tbody>
+                </table>
+            </div>
+
+            <div id="perf-analysis-detail" class="perf-analysis-detail"></div>
+
+            <div class="perf-modal-footer">
+                <button id="btn-close-perf-chart-bottom" class="btn btn-secondary" type="button">關閉</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Note (隨身筆記) -->
+    <button id="floating-note-btn" class="floating-note-btn" title="隨身筆記" aria-label="隨身筆記">📝</button>
+    <div id="floating-note-panel" class="floating-note-panel hidden">
+        <div class="floating-note-header">
+            <div class="floating-note-title"><span>📝</span> <strong>隨身筆記</strong></div>
+            <div class="floating-note-actions">
+                <button id="btn-floating-insert-context" class="btn btn-secondary btn-sm" title="插入當前章節或題目名稱">📌 插入當前上下文</button>
+                <button id="btn-floating-close" class="floating-note-close" title="關閉">&times;</button>
+            </div>
+        </div>
+        <div class="floating-note-body">
+            <textarea id="floating-note-textarea" placeholder="在這裡記錄任何想法、跨題筆記或靈感..."></textarea>
+        </div>
+        <div class="floating-note-footer">
+            <span id="floating-note-feedback" class="floating-note-feedback"></span>
+            <button id="btn-floating-save" class="btn btn-primary btn-sm">儲存筆記</button>
+        </div>
+    </div>
+
+    <!-- AI 小老師 (AI Tutor) Floating Button & Chat Panel -->
+    <button id="ai-chat-btn" class="ai-chat-btn" title="AI 小老師" aria-label="AI 小老師">🤖</button>
+    <div id="ai-chat-panel" class="ai-chat-panel hidden">
+        <div class="ai-chat-header">
+            <div class="ai-chat-title">
+                <span class="ai-chat-avatar">🤖</span>
+                <div class="ai-chat-title-info">
+                    <strong>AI 小老師</strong>
+                    <span id="ai-chat-status" class="ai-chat-status-text">APCS 學習教練</span>
+                </div>
+            </div>
+            <div class="ai-chat-header-actions">
+                <button id="btn-ai-chat-collapse" class="ai-chat-tool-btn" title="收合/展開" aria-label="收合/展開">➖</button>
+                <button id="btn-ai-chat-clear" class="ai-chat-tool-btn" title="清除對話" aria-label="清除對話">🗑️</button>
+                <button id="btn-ai-chat-close" class="ai-chat-close" title="關閉" aria-label="關閉">&times;</button>
+            </div>
+        </div>
+        <div id="ai-chat-body" class="ai-chat-body">
+            <!-- Learning Context Tag / Banner -->
+            <div id="ai-chat-context-banner" class="ai-chat-context-banner">
+                <span class="ai-context-icon">📍</span>
+                <span id="ai-chat-context-text" class="ai-chat-context-text">正在讀取當前學習進度...</span>
+            </div>
+
+            <!-- API Key Missing Alert Container -->
+            <div id="ai-apikey-warning" class="ai-apikey-warning hidden">
+                <div class="ai-apikey-warning-icon">🔑</div>
+                <div class="ai-apikey-warning-title">尚未設定 Google API Key</div>
+                <div class="ai-apikey-warning-desc">
+                    AI 小老師需要串接 Google Gemini API 來協助你學習與除錯。<br>
+                    金鑰僅儲存在您的瀏覽器本機 LocalStorage，免費且安全。
+                </div>
+                <a href="./api_tutorial.html" class="ai-apikey-setup-btn" target="_blank">
+                    📖 前往 API Key 申請教學與設定 ↗
+                </a>
+            </div>
+
+            <!-- Chat Message List (類 LINE 氣泡訊息區) -->
+            <div id="ai-chat-messages" class="ai-chat-messages">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+        <div id="ai-chat-footer" class="ai-chat-footer">
+            <div class="ai-chat-quick-actions">
+                <button class="ai-quick-btn" data-action="explain">💡 這個觀念我不懂</button>
+                <button class="ai-quick-btn" data-action="hint">🧭 給我一個提示</button>
+                <button class="ai-quick-btn" data-action="code">💻 幫我看這段程式</button>
+                <button class="ai-quick-btn" data-action="coach_plan">📅 今日學習任務</button>
+                <button class="ai-quick-btn" data-action="coach_quiz">🎯 本章快速檢查題</button>
+                <button class="ai-quick-btn" data-action="coach_weakness">🏋️ 錯題與弱點特訓</button>
+            </div>
+            <div class="ai-chat-input-wrap">
+                <textarea id="ai-chat-input" rows="1" placeholder="輸入問題向小老師發問... (Enter 送出, Shift+Enter 換行)"></textarea>
+                <button id="btn-ai-chat-send" class="btn-ai-send" title="送出發問" aria-label="送出">
+                    <span>➤</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Clear Info Modal (清除系統資訊安全視窗) -->
+    <div id="clear-info-modal" class="modal hidden">
+        <div class="clear-modal-content">
+            <div class="clear-modal-header">
+                <h3>🗑️ 清除系統資訊</h3>
+                <button id="btn-close-clear-modal-x" class="clear-modal-close" title="關閉">&times;</button>
+            </div>
+            <div class="clear-modal-body">
+                <div class="clear-modal-warning">
+                    ⚠️ 警告：清除後資料無法復原
+                </div>
+                <div class="clear-modal-list">
+                    <div class="clear-modal-item">
+                        <div class="clear-modal-item-info">
+                            <strong>清除筆記本</strong>
+                            <span>刪除所有課程教學筆記、實作題目筆記與隨身筆記</span>
+                        </div>
+                        <button id="btn-clear-notes" class="btn btn-danger-outline" style="margin-top: 0; white-space: nowrap;">清除筆記本</button>
+                    </div>
+                    <div class="clear-modal-item">
+                        <div class="clear-modal-item-info">
+                            <strong>清除觀念題紀錄</strong>
+                            <span>重置所有觀念選擇題的作答與勾選完成紀錄</span>
+                        </div>
+                        <button id="btn-clear-conc" class="btn btn-danger-outline" style="margin-top: 0; white-space: nowrap;">清除觀念題紀錄</button>
+                    </div>
+                </div>
+            </div>
+            <div class="clear-modal-footer">
+                <button id="btn-close-clear-modal" class="btn btn-secondary" style="margin-top: 0;">關閉</button>
+            </div>
+        </div>
+    </div>
+    <!-- Teacher Studio Modal -->
+    <div id="teacher-studio-modal" class="modal hidden">
+        <div class="clear-modal-content" style="max-width: 600px; width: 90%;">
+            <div class="clear-modal-header">
+                <h3>👨‍🏫 教師測資工作室</h3>
+                <button id="btn-close-teacher-modal-x" class="clear-modal-close" title="關閉">&times;</button>
+            </div>
+            <div class="clear-modal-body" style="display: flex; flex-direction: column; gap: 12px; padding: 16px;">
+                <p style="margin: 0; font-size: 0.9rem; color: var(--text-color);">
+                    使用 AI 產生刁鑽的隱藏測資，並以標準解答 (Reference Code) 生成對應輸出。<br>
+                    執行程式時，必須通過這些隱藏測資才能拿到 AC。
+                </p>
+                <div style="display: flex; gap: 8px;">
+                    <button id="btn-generate-hidden-tests" class="btn btn-primary" style="margin: 0; flex: 1;">自動產生隱藏測資 (AI)</button>
+                </div>
+                <div id="teacher-studio-status" style="font-size: 0.85rem; color: #4F46E5;"></div>
+                <div id="hidden-test-cases-list" style="display: flex; flex-direction: column; gap: 8px; max-height: 40vh; overflow-y: auto;">
+                    <!-- Hidden test cases will be rendered here -->
+                </div>
+            </div>
+            <div class="clear-modal-footer">
+                <button id="btn-close-teacher-modal" class="btn btn-secondary" style="margin-top: 0;">關閉</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 實作題答案與詳解檢視浮空視窗 (未完成不顯示按鈕，完成後點擊彈出) -->
+    <div id="solution-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="solution-modal-title">
+        <div class="clear-modal-content" style="max-width: 820px; width: 92%; max-height: 88vh; display: flex; flex-direction: column;">
+            <div class="clear-modal-header" style="background: linear-gradient(135deg, #10B981, #059669); color: white;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 1.25rem;">✅</span>
+                    <h3 id="solution-modal-title" style="margin: 0; color: white;">題目解答檢視與分析</h3>
+                </div>
+                <button id="btn-close-solution-modal" class="clear-modal-close" style="color: white;" title="關閉">&times;</button>
+            </div>
+            <div class="solution-tabs-header" style="display: flex; border-bottom: 2px solid var(--border); background: var(--bg-card); padding: 0 16px;">
+                <button id="tab-sol-my-code" class="sol-tab-btn active" type="button">💻 我的通關程式碼</button>
+                <button id="tab-sol-official" class="sol-tab-btn" type="button">📖 官方標準解答與思路</button>
+            </div>
+            <div class="clear-modal-body" style="padding: 16px; flex: 1; overflow-y: auto;">
+                <!-- 我的通關程式碼 -->
+                <div id="sol-panel-my-code" class="sol-panel">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+                        <span id="sol-my-code-time" style="font-size: 0.85rem; color: #059669; font-weight: bold;">💾 本機已自動儲存您通過此題時的完整程式碼</span>
+                        <div style="display: flex; gap: 6px;">
+                            <button id="btn-copy-my-code" class="btn btn-secondary btn-sm" type="button">📋 複製程式碼</button>
+                            <button id="btn-restore-my-code" class="btn btn-primary btn-sm" type="button" style="background: #10B981; border-color: #059669;">↩️ 填回主要編輯器</button>
+                        </div>
+                    </div>
+                    <pre id="sol-my-code-pre" class="sol-code-display"><code id="sol-my-code-text" class="language-python"># 讀取中...</code></pre>
+                </div>
+                <!-- 官方推薦解答 -->
+                <div id="sol-panel-official" class="sol-panel hidden">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+                        <span style="font-size: 0.85rem; color: #4F46E5; font-weight: bold;">💡 官方推薦解答與解題思路解說</span>
+                        <div style="display: flex; gap: 6px;">
+                            <button id="btn-copy-official-code" class="btn btn-secondary btn-sm" type="button">📋 複製標準解答</button>
+                        </div>
+                    </div>
+                    <div id="sol-official-explanation" class="markdown-body sol-explanation-box" style="margin-bottom: 12px; padding: 12px; background: #F8FAFC; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; line-height: 1.6;"></div>
+                    <div style="font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; color: var(--text);">官方 Python 參考程式碼：</div>
+                    <pre id="sol-official-code-pre" class="sol-code-display"><code id="sol-official-code-text" class="language-python"># 官方未提供代碼</code></pre>
+                </div>
+            </div>
+            <div class="clear-modal-footer" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 16px;">
+                <span style="font-size: 0.8rem; color: var(--text-muted);">對照自己的解法與標準解法，能學到更精準的邏輯與演算法優化！</span>
+                <button id="btn-close-solution-modal-bottom" class="btn btn-secondary" type="button" style="margin: 0;">關閉視窗</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 題目解題提示浮空視窗 (避免文字太長或分割視窗看不到) -->
+    <div id="hint-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="hint-modal-title">
+        <div class="clear-modal-content" style="max-width: 620px; width: 90%; max-height: 80vh; display: flex; flex-direction: column;">
+            <div class="clear-modal-header" style="background: linear-gradient(135deg, #F59E0B, #D97706); color: white;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 1.25rem;">💡</span>
+                    <h3 id="hint-modal-title" style="margin: 0; color: white;">解題思路提示</h3>
+                </div>
+                <button id="btn-close-hint-modal" class="clear-modal-close" style="color: white;" title="關閉">&times;</button>
+            </div>
+            <div class="clear-modal-body" style="padding: 18px; flex: 1; overflow-y: auto;">
+                <div style="background: #FFFBEB; border-left: 4px solid #F59E0B; padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 0.86rem; color: #92400E;">
+                    <strong>🧭 引導式提示：</strong> 提示旨在點破演算法關鍵或注意事項，幫助你靠自己的思考寫出程式碼！
+                </div>
+                <div id="hint-modal-content-text" class="markdown-body" style="font-size: 0.95rem; line-height: 1.7; color: var(--text);"></div>
+            </div>
+            <div class="clear-modal-footer" style="padding: 10px 16px;">
+                <button id="btn-close-hint-modal-bottom" class="btn btn-primary" type="button" style="margin: 0; width: 100%; background: #F59E0B; border-color: #D97706;">我知道了，回去寫程式 💪</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 實作題執行錯誤說明與改善方向浮空視窗 (解決右下角看不到全貌問題) -->
+    <div id="prog-error-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="prog-error-modal-title">
+        <div class="clear-modal-content" style="max-width: 760px; width: 92%; max-height: 85vh; display: flex; flex-direction: column;">
+            <div class="clear-modal-header" style="background: linear-gradient(135deg, #EF4444, #DC2626); color: white;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 1.25rem;">🔍</span>
+                    <h3 id="prog-error-modal-title" style="margin: 0; color: white;">錯誤說明與改善方向 (引導模式)</h3>
+                </div>
+                <button id="btn-close-prog-error-modal" class="clear-modal-close" style="color: white;" title="關閉">&times;</button>
+            </div>
+            <div class="clear-modal-body" style="padding: 18px; flex: 1; overflow-y: auto;">
+                <div style="background: #FEF2F2; border-left: 4px solid #EF4444; padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 0.86rem; color: #991B1B;">
+                    <strong>💡 引導式自主除錯：</strong> 根據你目前的程式碼與報錯資訊，小老師為你整理出最常見的原因與修復思路。
+                </div>
+                <div id="prog-error-modal-content" class="markdown-body" style="font-size: 0.92rem; line-height: 1.7;"></div>
+            </div>
+            <div class="clear-modal-footer" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 16px;">
+                <span style="font-size: 0.8rem; color: var(--text-muted);">邊看邊修：閱讀完後點擊關閉，即可在編輯器中修改程式碼。</span>
+                <button id="btn-close-prog-error-modal-bottom" class="btn btn-secondary" type="button" style="margin: 0;">關閉視窗</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="./syntax-data.js?v=1"></script>
+    <script src="./tutorial-data.js?v=1"></script>
+    <script src="./curriculum-material.js?v=1"></script>
+    <script src="./app.js?v=33"></script>
+    <script src="./playground.js?v=1"></script>
+</body>
+
+</html>

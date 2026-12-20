@@ -1,0 +1,594 @@
+{
+  "total": 130,
+  "missing_guidance": [
+    {
+      "id": 29,
+      "title": "2. 矩陣轉換",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=b965",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 30,
+      "title": "3. 線段覆蓋長度",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=b966",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 31,
+      "title": "4. 血緣關係",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=b967",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 33,
+      "title": "APCS 2017-0304-2小群體",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=c291",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 34,
+      "title": "APCS2017-0304-3數字龍捲風",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=c292",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 36,
+      "title": "APCS-2016-1029-2最大和",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=c295",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 37,
+      "title": "APCS-2016-1029-3定時K彈",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=c296",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 38,
+      "title": "APCS-2016-1029-4棒球遊戲",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=c297",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 39,
+      "title": "apcs 邏輯運算子 (Logic Operators)",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=c461",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 40,
+      "title": "apcs 交錯字串 (Alternating Strings)",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=c462",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 41,
+      "title": "apcs 樹狀圖分析 (Tree Analyses)",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=c463",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 42,
+      "title": "apcs 物品堆疊 (Stacking)",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=c471",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 43,
+      "title": "四、階梯數字(ladder) (APCS 加強題)",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=c543",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 44,
+      "title": "APCS 2017-0304-4基地台",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=c575",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 45,
+      "title": "APCS 類似題 - 小崴的特殊編碼",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=e283",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 46,
+      "title": "籃球比賽",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=e286",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 47,
+      "title": "機器人的路徑",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=e287",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 48,
+      "title": "互補CP",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=e288",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 49,
+      "title": "美麗的彩帶",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=e289",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 50,
+      "title": "APCS 類似題 - 小崴的新發現",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=e294",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 51,
+      "title": "最少相異字母",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=e313",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 52,
+      "title": "置物櫃分配",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=e465",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 54,
+      "title": "傳送點",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=f166",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 56,
+      "title": "2. 人口遷移",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=f313",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 57,
+      "title": "3. 勇者修煉",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=f314",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 58,
+      "title": "4. 低地距離",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=f315",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 60,
+      "title": "2. 骰子",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=f580",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 61,
+      "title": "4. 病毒演化",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=f582",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 63,
+      "title": "2. 流量",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=f606",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 64,
+      "title": "3. 切割費用",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=f607",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 65,
+      "title": "4. 飛黃騰達",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=f608",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 66,
+      "title": "DF-expression",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=f637",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 67,
+      "title": "支點切割",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=f638",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 68,
+      "title": "函數運算式求值",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=f640",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 69,
+      "title": "第 3 題 線段覆蓋長度 測資加強版",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=f855",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 71,
+      "title": "2. 魔王迷宮",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=g276",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 72,
+      "title": "3. 幸運數字",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=g277",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 73,
+      "title": "4. 美食博覽會",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=g278",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 75,
+      "title": "2. 動線安排",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=g596",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 76,
+      "title": "3. 生產線",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=g597",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 77,
+      "title": "4. 真假子圖",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=g598",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 78,
+      "title": "可樂磷酸(搗蛋篇)",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=g648",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 79,
+      "title": "沒有手機的上課時間",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=g812",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 80,
+      "title": "搶奪礦物",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=g876",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 81,
+      "title": "遺失的鑽石",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=g877",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 83,
+      "title": "202001_2 矩陣總和",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=h027",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 84,
+      "title": "202001_3 砍樹",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=h028",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 85,
+      "title": "202001_4 貨物分配",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=h029",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 86,
+      "title": "201603_q4 血緣關係（單筆測資版）",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=h032",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 87,
+      "title": "202109_3. 幸運數字（測資增強版）",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=h071",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 89,
+      "title": "2. 贏家預測",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=h082",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 90,
+      "title": "3. 數位占卜",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=h083",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 91,
+      "title": "4. 牆上海報",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=h084",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 92,
+      "title": "美食博覽會(時限放寬版)",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=h117",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 93,
+      "title": "4. 美食博覽會 (k 值加大版)",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=h926",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 95,
+      "title": "2. 字串解碼",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=i400",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 96,
+      "title": "3. 雷射測試",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=i401",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 97,
+      "title": "4. 內積",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=i402",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 99,
+      "title": "4. 內積 (時限放寬版，給 Python 使用者)",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=i429",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 100,
+      "title": "2. 運貨站",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=j123",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 101,
+      "title": "3. 石窟探險",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=j124",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 102,
+      "title": "4. 蓋步道",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=j125",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 104,
+      "title": "2. 造字程式",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=j606",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 105,
+      "title": "3. 先加後乘與函數",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=j607",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 106,
+      "title": "3. 連鎖反應",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=o713",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 107,
+      "title": "4. 搭到終點",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=o714",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 109,
+      "title": "2. 字串操作",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=q182",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 110,
+      "title": "3. 重組問題",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=q183",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 111,
+      "title": "4. 分組開會",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=q184",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 112,
+      "title": "1. 小心陷阱",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=q836",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 113,
+      "title": "2.  轉盤得分",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=q837",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 114,
+      "title": "3. 貪心闖關",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=q838",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 115,
+      "title": "4.  分組遊戲",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=q839",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 116,
+      "title": "1. 彗星撞擊",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=r488",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 117,
+      "title": "2. 航空拍照圖",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=r489",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 118,
+      "title": "3. 商品包裝地",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=r490",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 120,
+      "title": "2. 列印工廠",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=r627",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 121,
+      "title": "3. 翻來覆去",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=r628",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 125,
+      "title": "1. 比例分割",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=s179",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 126,
+      "title": "2. 觀光旅遊",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=s180",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 127,
+      "title": "3. 校運代表隊",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=s181",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 128,
+      "title": "1. 步道規劃",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=s223",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 129,
+      "title": "2. 骨牌堆疊",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=s224",
+      "missing_hint": true,
+      "missing_solution": true
+    },
+    {
+      "id": 130,
+      "title": "3. 貨物運送",
+      "source": "https://zerojudge.tw/ShowProblem?problemid=s225",
+      "missing_hint": true,
+      "missing_solution": true
+    }
+  ],
+  "non_python_solutions": []
+}

@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Gemini API Key 申請教學與設定 - APCS 學習小幫手</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Mermaid.js for flowchart rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#EEF2FF',
+                            100: '#E0E7FF',
+                            500: '#6366F1',
+                            600: '#4F46E5',
+                            700: '#4338CA',
+                            800: '#3730A3',
+                            900: '#312E81',
+                        }
+                    }
+                }
+            }
+        };
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'neutral',
+            flowchart: {
+                curve: 'basis',
+                htmlLabels: true
+            }
+        });
+    </script>
+    <style>
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 2.25rem;
+            height: 2.25rem;
+            border-radius: 9999px;
+            background-color: #4F46E5;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        .mermaid svg {
+            min-width: 650px;
+            max-width: 100% !important;
+            height: auto !important;
+        }
+        .mermaid .node text {
+            font-size: 16px !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col font-sans">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-slate-800 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <span class="text-2xl">🤖</span>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight tracking-wide">APCS 學習小幫手</h1>
+                    <p class="text-xs text-slate-300">Google Gemini API Key 申請教學與設定</p>
+                </div>
+            </div>
+            <div>
+                <a href="/" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-sm font-medium text-white transition-colors duration-150 border border-slate-600 shadow-sm">
+                    <span>⬅️</span>
+                    <span>返回學習首頁</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+        <!-- Page Introduction Header -->
+        <section class="text-center space-y-3">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-semibold uppercase tracking-wider">
+                <span>🔑 零花費・高額度・快速申請</span>
+            </div>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+                免費取得 Google Gemini API Key
+            </h2>
+            <p class="text-slate-600 max-w-2xl mx-auto text-base sm:text-lg">
+                串接 Google 官方提供的 Gemini 語言模型，在 APCS 學習小幫手中享受隨身 AI 導師的即時引導、除錯建議與觀念解析！
+            </p>
+        </section>
+
+        <!-- Prominent Security Statement (醒目的大字安全聲明) -->
+        <section class="bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 border-2 border-emerald-400 rounded-2xl p-6 sm:p-7 shadow-sm">
+            <div class="flex items-start gap-4">
+                <div class="flex-shrink-0 text-3xl sm:text-4xl mt-1">🛡️</div>
+                <div class="space-y-2">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-200 text-emerald-900 text-xs font-bold uppercase tracking-wider">隱私與安全承諾</span>
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-black text-emerald-900 tracking-tight leading-snug">
+                        您的 API Key 僅會安全地儲存於本機瀏覽器的 LocalStorage 中，我們的後端伺服器絕對不會記錄或儲存您的金鑰，請安心使用。
+                    </h3>
+                    <p class="text-emerald-800 text-sm sm:text-base leading-relaxed">
+                        本系統秉持完全去中心化的安全架構設計：所有發給 Google Gemini 的 AI 請求皆由您的瀏覽器端直接向 Google 官方端點發送，不會經過任何第三方中繼主機或後端資料庫。您可以隨時在下方點擊「清除金鑰」進行移除。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Key Setting & Testing Card (金鑰設定與測試區) -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+            <div class="border-b border-slate-100 pb-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                        <span>🧪</span>
+                        <span>API Key 驗證與儲存</span>
+                    </h3>
+                    <p class="text-sm text-slate-500 mt-0.5">貼上申請好的金鑰，立即進行連線測試並安全保存在您的電腦。</p>
+                </div>
+                <div id="status-badge-container">
+                    <span id="current-key-status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                        <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                        <span>檢查中...</span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label for="api-key-input" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                        Gemini API Key (格式通常為 <code class="text-indigo-600 font-mono">AIzaSy...</code>)
+                    </label>
+                    <div class="relative rounded-lg shadow-sm">
+                        <input 
+                            type="password" 
+                            id="api-key-input" 
+                            placeholder="請在此貼上您的 Google Gemini API Key" 
+                            autocomplete="off" 
+                            spellcheck="false"
+                            class="block w-full rounded-lg border border-slate-300 py-3 pl-4 pr-12 text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 font-mono text-sm sm:text-base transition-all"
+                        >
+                        <button 
+                            type="button" 
+                            id="btn-toggle-visibility" 
+                            class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600 text-lg transition-colors"
+                            title="顯示或隱藏金鑰"
+                        >
+                            👁️
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 pt-2">
+                    <button 
+                        type="button" 
+                        id="btn-test-save" 
+                        class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-sm shadow transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed"
+                    >
+                        <span id="btn-spinner" class="hidden animate-spin">⏳</span>
+                        <span id="btn-text">測試與儲存</span>
+                    </button>
+                    <button 
+                        type="button" 
+                        id="btn-clear-key" 
+                        class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 border border-slate-300 hover:border-rose-300 font-medium text-sm transition-all duration-150 focus:outline-none"
+                    >
+                        <span>🗑️</span>
+                        <span>清除已儲存金鑰</span>
+                    </button>
+                    <span id="test-feedback-msg" class="text-sm font-medium"></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Mermaid Flowchart (申請流程圖) -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm space-y-4">
+            <div class="border-b border-slate-100 pb-3">
+                <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                    <span>🗺️</span>
+                    <span>申請流程圖解</span>
+                </h3>
+                <p class="text-sm text-slate-500 mt-0.5">只要簡單 5 個步驟，約 1 分鐘即可完成申請。</p>
+            </div>
+            
+            <div class="bg-slate-50 p-4 sm:p-6 rounded-xl border border-slate-200 overflow-x-auto flex justify-center">
+                <div class="mermaid text-center m-auto">
+flowchart TD
+    A["1. 前往 Google AI Studio 官網"] --> B["2. 登入 Google 帳號 (Gmail)"]
+    B --> C["3. 點選左側「Get API key」"]
+    C --> D["4. 點選「Create API key」並複製金鑰"]
+    D --> E["5. 貼回本頁「測試與儲存」"]
+    E -->|驗證通過 200| F["🎉 儲存至本機 LocalStorage，啟用 AI 功能！"]
+    E -->|驗證失敗| G["⚠️ 請檢查金鑰字串是否完整無誤後重試"]
+
+    style A fill:#EEF2FF,stroke:#6366F1,stroke-width:2px,color:#312E81
+    style B fill:#F1F5F9,stroke:#64748B,stroke-width:1.5px,color:#1E293B
+    style C fill:#F1F5F9,stroke:#64748B,stroke-width:1.5px,color:#1E293B
+    style D fill:#FEF3C7,stroke:#F59E0B,stroke-width:1.5px,color:#78350F
+    style E fill:#E0E7FF,stroke:#4F46E5,stroke-width:2px,color:#1E1B4B
+    style F fill:#ECFDF5,stroke:#10B981,stroke-width:2px,color:#064E3B
+    style G fill:#FEF2F2,stroke:#EF4444,stroke-width:1.5px,color:#7F1D1D
+                </div>
+            </div>
+        </section>
+
+        <!-- Step-by-Step Illustrated Guide (步驟說明) -->
+        <section class="space-y-6">
+            <div class="border-b border-slate-200 pb-3">
+                <h3 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+                    <span>📖</span>
+                    <span>詳細步驟說明</span>
+                </h3>
+                <p class="text-sm text-slate-500 mt-1">請按照以下步驟前往 Google AI Studio 取得您的專屬金鑰：</p>
+            </div>
+
+            <!-- Step 1 -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 shadow-sm transition hover:shadow-md">
+                <div class="flex items-start gap-4">
+                    <div class="step-number">1</div>
+                    <div class="flex-grow space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <h4 class="text-lg font-bold text-slate-900">前往 Google AI Studio 官方網站</h4>
+                            <a 
+                                href="https://aistudio.google.com/" 
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs border border-indigo-200 transition-colors w-fit"
+                            >
+                                <span>🌐 開啟 Google AI Studio</span>
+                                <span>↗</span>
+                            </a>
+                        </div>
+                        <p class="text-slate-600 text-sm leading-relaxed">
+                            開啟瀏覽器前往 <strong class="text-slate-800">Google AI Studio</strong>（<a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline">https://aistudio.google.com/</a>）。Google AI Studio 是 Google 專為開發者與學生打造的生成式 AI 測試平台，提供慷慨且每分鐘足夠高頻的免費呼叫額度，完全不需要綁定信用卡！
+                        </p>
+                        <div class="bg-amber-50 border-l-4 border-amber-400 p-3 rounded-r-lg text-xs text-amber-800">
+                            💡 <strong>建議提醒：</strong> 請使用個人一般 Google 帳號（<code class="bg-amber-100 px-1 py-0.5 rounded font-mono">@gmail.com</code>）登入。部分學校提供的校園 G-Suite 帳號可能因管理員安全原則而限制存取 Google AI Studio。
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 shadow-sm transition hover:shadow-md">
+                <div class="flex items-start gap-4">
+                    <div class="step-number">2</div>
+                    <div class="flex-grow space-y-3">
+                        <h4 class="text-lg font-bold text-slate-900">在左側選單點選「Get API key」</h4>
+                        <p class="text-slate-600 text-sm leading-relaxed">
+                            登入 Google 帳號並接受服務條款後，在左側邊欄選單（Navigation Menu）中點擊具有鑰匙圖標的 <strong>「Get API key」</strong> 選項。
+                        </p>
+                        <div class="bg-slate-100 rounded-lg p-3 text-xs text-slate-600 font-mono border border-slate-200 flex items-center gap-2">
+                            <span>🔑</span>
+                            <span>導覽路徑：左側邊欄 ➔ <strong>Get API key</strong></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 shadow-sm transition hover:shadow-md">
+                <div class="flex items-start gap-4">
+                    <div class="step-number">3</div>
+                    <div class="flex-grow space-y-3">
+                        <h4 class="text-lg font-bold text-slate-900">建立新的 API 金鑰 (Create API key)</h4>
+                        <p class="text-slate-600 text-sm leading-relaxed">
+                            在 API Keys 頁面中，點擊藍色的 <strong>「Create API key」</strong> 按鈕。系統會跳出專案選擇視窗：
+                        </p>
+                        <ul class="list-disc list-inside space-y-1 text-sm text-slate-600 pl-2">
+                            <li>若您已有 Google Cloud 專案，可直接選取。</li>
+                            <li>若初次使用，請選擇 <strong>「Create API key in new project」</strong>，系統會自動在雲端建立免費專案並配發金鑰。</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 shadow-sm transition hover:shadow-md">
+                <div class="flex items-start gap-4">
+                    <div class="step-number">4</div>
+                    <div class="flex-grow space-y-3">
+                        <h4 class="text-lg font-bold text-slate-900">複製產生的 API Key 字串</h4>
+                        <p class="text-slate-600 text-sm leading-relaxed">
+                            金鑰建立完成後，彈出視窗或列表會顯示一串以 <code class="bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded font-mono font-semibold">AIzaSy...</code> 開頭的英數字金鑰。請點擊旁邊的 <strong>「Copy」</strong>（複製）按鈕將金鑰複製到剪貼簿。
+                        </p>
+                        <div class="bg-rose-50 border-l-4 border-rose-400 p-3 rounded-r-lg text-xs text-rose-800">
+                            🔒 <strong>安全性提醒：</strong> API Key 等同您的個人數位授權，請勿將金鑰直接張貼到 GitHub 公開倉庫或公開社群中。
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 5 -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 shadow-sm transition hover:shadow-md">
+                <div class="flex items-start gap-4">
+                    <div class="step-number">5</div>
+                    <div class="flex-grow space-y-3">
+                        <h4 class="text-lg font-bold text-slate-900">回到本頁貼上並點選「測試與儲存」</h4>
+                        <p class="text-slate-600 text-sm leading-relaxed">
+                            回到本網頁上方的 <a href="#api-key-input" class="text-indigo-600 hover:underline font-semibold">金鑰輸入框</a>，貼上剛才複製的 API Key，並點擊 <strong>「測試與儲存」</strong>。系統會立即向 Google API 發送測試訊號確認金鑰有效，通過後便會自動保存於您的本機瀏覽器！
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Frequently Asked Questions (常見問題) -->
+        <section class="bg-slate-100 rounded-2xl p-6 sm:p-8 space-y-4 border border-slate-200">
+            <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span>💬</span>
+                <span>常見問題 (FAQ)</span>
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-1.5">
+                    <h5 class="font-bold text-slate-800">Q: 申請需要付費或綁定信用卡嗎？</h5>
+                    <p class="text-slate-600">不需要！Google AI Studio 提供免費方案（Free Tier），不需要填寫任何信用卡資訊即可直接申請與使用。</p>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-1.5">
+                    <h5 class="font-bold text-slate-800">Q: 換了電腦或清除瀏覽器紀錄怎麼辦？</h5>
+                    <p class="text-slate-600">由於金鑰僅存放於目前這台電腦瀏覽器的 LocalStorage 中，如果清除了網站資料或換了一台電腦，只需重新開啟本頁貼上儲存即可。</p>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-1.5">
+                    <h5 class="font-bold text-slate-800">Q: 出現 API Key 驗證失敗怎麼處理？</h5>
+                    <p class="text-slate-600">請確認複製時是否不小心漏掉字元或包含了多餘空白。也可點選輸入框右側的 👁️ 圖標檢查金鑰開頭是否為 <code class="font-mono text-indigo-600">AIzaSy</code>。</p>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-1.5">
+                    <h5 class="font-bold text-slate-800">Q: 什麼時候會用到這個金鑰？</h5>
+                    <p class="text-slate-600">在 APCS 學習小幫手中，未來的小老師解惑、題目引導、代碼 Bug 診斷等智慧輔助功能皆會使用此金鑰直接為您提供解答。</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-6 border-t border-slate-800 mt-12 text-center text-xs">
+        <div class="max-w-5xl mx-auto px-4 space-y-2">
+            <p>APCS 學習小幫手 &copy; 2026 專為高中程式解題與 APCS 檢定設計</p>
+            <p class="text-slate-500">本站為開源學習輔助工具，Google 及 Gemini 均為 Google LLC 之註冊商標。</p>
+        </div>
+    </footer>
+
+    <!-- Interactive Scripts for API Key Test & Storage -->
+    <script>
+        const STORAGE_KEY = 'apcs_gemini_api_key';
+
+        const apiKeyInput = document.getElementById('api-key-input');
+        const btnToggleVisibility = document.getElementById('btn-toggle-visibility');
+        const btnTestSave = document.getElementById('btn-test-save');
+        const btnClearKey = document.getElementById('btn-clear-key');
+        const btnSpinner = document.getElementById('btn-spinner');
+        const btnText = document.getElementById('btn-text');
+        const currentKeyStatus = document.getElementById('current-key-status');
+        const testFeedbackMsg = document.getElementById('test-feedback-msg');
+
+        // Toggle password visibility
+        btnToggleVisibility.addEventListener('click', () => {
+            if (apiKeyInput.type === 'password') {
+                apiKeyInput.type = 'text';
+                btnToggleVisibility.textContent = '🔒';
+            } else {
+                apiKeyInput.type = 'password';
+                btnToggleVisibility.textContent = '👁️';
+            }
+        });
+
+        // Update UI status based on stored key
+        function updateStatusUI() {
+            const storedKey = localStorage.getItem(STORAGE_KEY);
+            if (storedKey && storedKey.trim().length > 0) {
+                const masked = storedKey.length > 10 
+                    ? storedKey.substring(0, 6) + '...' + storedKey.substring(storedKey.length - 4)
+                    : '已設定';
+                currentKeyStatus.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300';
+                currentKeyStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>🟢 已儲存金鑰 (${masked})</span>`;
+            } else {
+                currentKeyStatus.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200';
+                currentKeyStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-400"></span><span>⚪ 尚未設定金鑰</span>`;
+            }
+        }
+
+        // Test and Save function
+        async function testAndSaveApiKey() {
+            const rawKey = apiKeyInput.value.trim();
+            if (!rawKey) {
+                alert('請先輸入 Google Gemini API Key！');
+                apiKeyInput.focus();
+                return;
+            }
+
+            // Set loading state
+            btnTestSave.disabled = true;
+            btnSpinner.classList.remove('hidden');
+            btnText.textContent = '連線測試中...';
+            testFeedbackMsg.className = 'text-sm font-medium text-slate-500';
+            testFeedbackMsg.textContent = '正在向 Google 伺服器驗證金鑰...';
+
+            const testUrl = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(rawKey)}`;
+
+            try {
+                const response = await fetch(testUrl);
+                if (response.status === 200) {
+                    // Valid API Key! Save to localStorage
+                    localStorage.setItem(STORAGE_KEY, rawKey);
+                    updateStatusUI();
+                    testFeedbackMsg.className = 'text-sm font-medium text-emerald-600';
+                    testFeedbackMsg.textContent = '✅ 金鑰驗證成功並已儲存！';
+                    alert('🎉 恭喜！Google Gemini API Key 驗證成功！\n金鑰已安全儲存於您的本機瀏覽器 LocalStorage。');
+                } else {
+                    let errDetail = `HTTP ${response.status}`;
+                    try {
+                        const errData = await response.json();
+                        if (errData && errData.error && errData.error.message) {
+                            errDetail += `: ${errData.error.message}`;
+                        }
+                    } catch (e) {
+                        // ignore JSON parse error
+                    }
+                    testFeedbackMsg.className = 'text-sm font-medium text-rose-600';
+                    testFeedbackMsg.textContent = `❌ 驗證失敗 (${errDetail})`;
+                    alert(`❌ API Key 驗證失敗！\n錯誤原因：${errDetail}\n\n請確認金鑰是否完整複製，且未遺漏字元或帶入無效字元。`);
+                }
+            } catch (err) {
+                testFeedbackMsg.className = 'text-sm font-medium text-rose-600';
+                testFeedbackMsg.textContent = `❌ 連線發生錯誤：${err.message}`;
+                alert(`❌ 連線至 Google 伺服器時發生錯誤：\n${err.message}\n\n請檢查您的網路連線，或是否有廣告阻擋外掛 (AdBlock) 攔截了 Google API 請求。`);
+            } finally {
+                btnTestSave.disabled = false;
+                btnSpinner.classList.add('hidden');
+                btnText.textContent = '測試與儲存';
+            }
+        }
+
+        // Clear stored key
+        function clearApiKey() {
+            const storedKey = localStorage.getItem(STORAGE_KEY);
+            if (!storedKey) {
+                alert('目前尚未儲存任何金鑰。');
+                return;
+            }
+            if (confirm('確定要從本機瀏覽器清除已儲存的 Gemini API Key 嗎？')) {
+                localStorage.removeItem(STORAGE_KEY);
+                apiKeyInput.value = '';
+                testFeedbackMsg.className = 'text-sm font-medium text-slate-500';
+                testFeedbackMsg.textContent = '已清除金鑰。';
+                updateStatusUI();
+                alert('已成功清除本機金鑰！');
+            }
+        }
+
+        // Event listeners
+        btnTestSave.addEventListener('click', testAndSaveApiKey);
+        btnClearKey.addEventListener('click', clearApiKey);
+        apiKeyInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                testAndSaveApiKey();
+            }
+        });
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            updateStatusUI();
+            const storedKey = localStorage.getItem(STORAGE_KEY);
+            if (storedKey) {
+                apiKeyInput.value = storedKey;
+            }
+        });
+    </script>
+</body>
+</html>
