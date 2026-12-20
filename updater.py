@@ -401,15 +401,22 @@ def download_and_extract_github_package(download_url: str, app_root: Path, progr
 def run_gui(initial_source: Path | None, app_root: Path, check_github_on_open: bool = False):
     root = tk.Tk()
     root.title("🔄 APCS 系統更新小幫手")
-    root.geometry("700x520")
-    root.minsize(620, 460)
+    root.geometry("760x540")
+    root.minsize(680, 480)
     root.configure(bg="#F8FAFC")
 
     # 頂部藍色導航條
     header_frame = tk.Frame(root, bg="#2563EB", padx=20, pady=16)
-    header_frame.pack(fill="x")
+    header_frame.pack(fill="x", side="top")
     tk.Label(header_frame, text="🚀 APCS 學習小幫手 系統更新", font=("Microsoft JhengHei", 18, "bold"), fg="white", bg="#2563EB").pack(anchor="w")
     tk.Label(header_frame, text="支援 GitHub 線上一鍵更新 ＆ USB 隨身碟更新 ｜ 完整保護學生作答進度", font=("Microsoft JhengHei", 9), fg="#DBEAFE", bg="#2563EB").pack(anchor="w", pady=(2, 0))
+
+    # 底部按鈕區必須先於 expand=True 的 body_frame pack，確保任何視窗大小與 DPI 下按鈕永遠可見
+    bottom_frame = tk.Frame(root, bg="#F1F5F9", padx=20, pady=12)
+    bottom_frame.pack(fill="x", side="bottom")
+
+    btn_cancel = tk.Button(bottom_frame, text="關閉", font=("Microsoft JhengHei", 10), width=8, command=root.destroy)
+    btn_cancel.pack(side="left")
 
     body_frame = tk.Frame(root, bg="#F8FAFC", padx=24, pady=16)
     body_frame.pack(fill="both", expand=True)
@@ -429,14 +436,14 @@ def run_gui(initial_source: Path | None, app_root: Path, check_github_on_open: b
     target_ver_label = tk.Label(ver_sub, text="➔  雲端最新版本： 尚未檢查", font=("Microsoft JhengHei", 10, "bold"), fg="#64748B", bg="#FFFFFF")
     target_ver_label.pack(side="left", padx=16)
 
-    # 更新內容文字框
+    # 更新內容文字框（明確限制 height 避免預設 24 行撐爆視窗）
     tk.Label(body_frame, text="📋 更新內容亮點：", font=("Microsoft JhengHei", 10, "bold"), fg="#1E293B", bg="#F8FAFC").pack(anchor="w")
     notes_frame = tk.Frame(body_frame, bg="#FFFFFF", relief="solid", bd=1)
     notes_frame.pack(fill="both", expand=True, pady=(4, 10))
 
     scrollbar = tk.Scrollbar(notes_frame)
     scrollbar.pack(side="right", fill="y")
-    notes_text = tk.Text(notes_frame, font=("Microsoft JhengHei", 9), wrap="word", yscrollcommand=scrollbar.set, bg="#FFFFFF", relief="flat", padx=10, pady=8)
+    notes_text = tk.Text(notes_frame, height=8, font=("Microsoft JhengHei", 9), wrap="word", yscrollcommand=scrollbar.set, bg="#FFFFFF", relief="flat", padx=10, pady=8)
     notes_text.pack(side="left", fill="both", expand=True)
     scrollbar.config(command=notes_text.yview)
     notes_text.insert("1.0", f"點擊「🌐 線上檢查 GitHub 更新」以自動連線 {repo} 比較最新版本。\n若無網際網路，亦可點擊「📁 選擇隨身碟/資料夾」進行離線升級。")
@@ -448,13 +455,6 @@ def run_gui(initial_source: Path | None, app_root: Path, check_github_on_open: b
 
     status_label = tk.Label(body_frame, textvariable=status_var, font=("Microsoft JhengHei", 9), fg="#334155", bg="#F8FAFC")
     status_label.pack(anchor="w")
-
-    # 底部按鈕區
-    bottom_frame = tk.Frame(root, bg="#F1F5F9", padx=20, pady=12)
-    bottom_frame.pack(fill="x", side="bottom")
-
-    btn_cancel = tk.Button(bottom_frame, text="關閉", font=("Microsoft JhengHei", 10), width=8, command=root.destroy)
-    btn_cancel.pack(side="left")
 
     current_update_source = {"type": None, "source_path": None, "download_url": None, "new_version": None}
 
