@@ -1,5 +1,6 @@
 from __future__ import annotations
 import json
+import os
 import subprocess
 import sys
 import time
@@ -18,6 +19,22 @@ SERVER_PID_FILE = RUNTIME_DIR / "server.pid"
 SERVER_URL = "http://127.0.0.1:8000/"
 BROWSER_URL = "http://localhost:8000/"
 SERVER_PORT = 8000
+
+
+def unblock_app_files() -> None:
+    """在 Windows 上自動移除專案檔案的 Zone.Identifier（來自網際網路標記），避免 .bat 被智慧型應用程式控制封鎖"""
+    if sys.platform != "win32":
+        return
+    try:
+        for item in APP_ROOT.rglob("*"):
+            if not item.is_file():
+                continue
+            try:
+                os.remove(f"{item}:Zone.Identifier")
+            except OSError:
+                pass
+    except Exception:
+        pass
 
 
 def read_version() -> str:
@@ -382,6 +399,7 @@ tk.Label(
     bg="#F9FAFB"
 ).pack(pady=(14, 0))
 
+unblock_app_files()
 refresh_status()
 root.after(200, check_existing_server_on_startup)
 root.mainloop()

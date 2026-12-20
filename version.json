@@ -1,9 +1,9 @@
 {
   "product": "APCS 學習小幫手",
-  "version": "1.3.4",
+  "version": "1.3.5",
   "github_repo": "andyc1ai99-hub/apcs-practice",
   "github_branch": "main",
-  "release_notes": "1. Launcher 新增「🛑 關閉舊程式 / 停止已啟動的伺服器」按鈕，可一鍵清除背景殘留的舊版或目前伺服器進程；2. 啟動 Launcher 時自動檢查 8000 埠是否已有伺服器執行中，若偵測到會直接跳出視窗詢問是否關閉；3. 狀態列可辨識目前執行的是本版或舊版／其他資料夾的伺服器，後端亦支援即時重讀 .env。",
+  "release_notes": "1. Launcher 啟動時在 Windows 自動清除整個資料夾的「來自網際網路（Zone.Identifier）」封鎖標記，只要點一次 launcher.py 後，所有 .bat 啟動器即可正常開啟；2. 新增 解除封鎖並啟動.ps1 一鍵解除封鎖並啟動腳本；3. 包含 v1.3.4 關閉舊程式按鈕與啟動時檢查已運行伺服器提示。",
   "update": {
     "root_files": [
       "main.py",
@@ -15,6 +15,7 @@
       "README.md",
       "啟動APCS練習器.bat",
       "APCS_Launcher.bat",
+      "解除封鎖並啟動.ps1",
       "推送到GitHub.bat"
     ],
     "directories": [
